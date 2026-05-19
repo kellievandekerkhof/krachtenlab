@@ -1,0 +1,3874 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrachtenLab · Reactiekrachten & evenwicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --summa-primary: #2E2B8F;
+  --summa-primary-2: #3a37a8;
+  --summa-primary-3: #1d1b6b;
+  --summa-ink: #1a1854;
+  --summa-ink-2: #4a4880;
+  --summa-ink-3: #7a78a0;
+  --summa-mint: #77E0D0;
+  --summa-mint-2: #5acabc;
+  --summa-mint-soft: #e8faf6;
+  --summa-white: #ffffff;
+  --summa-soft: #f6f6fb;
+  --summa-soft-2: #eeeef7;
+  --summa-line: #e6e6f0;
+  --summa-line-2: #d5d5e4;
+  --summa-success: #2d8f6b;
+  --summa-success-soft: #e9f7f1;
+  --summa-warn: #b8862f;
+  --summa-warn-soft: #fdf6e7;
+  --summa-error: #b8425a;
+  --summa-error-soft: #fbecf0;
+  --summa-orange: #d97645;
+  --summa-orange-soft: #fcefe6;
+  --summa-sans: 'Manrope','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --summa-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --summa-r-sm: 8px;
+  --summa-r-md: 12px;
+  --summa-r-lg: 18px;
+  --summa-r-xl: 24px;
+  --summa-shadow-sm: 0 1px 2px rgba(46,43,143,.04), 0 2px 6px rgba(46,43,143,.04);
+  --summa-shadow-md: 0 4px 14px rgba(46,43,143,.06), 0 2px 4px rgba(46,43,143,.04);
+  --summa-shadow-lg: 0 12px 36px rgba(46,43,143,.08), 0 4px 12px rgba(46,43,143,.05);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--summa-white);
+  color: var(--summa-ink);
+  font-family: var(--summa-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -.005em;
+}
+::selection { background: var(--summa-mint); color: var(--summa-primary-3); }
+
+/* ============ APP LAYOUT ============ */
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 36px 80px;
+}
+
+/* ============ HEADER ============ */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0 28px;
+  border-bottom: 1px solid var(--summa-line);
+  margin-bottom: 32px;
+}
+.brand h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  letter-spacing: -.02em;
+  margin: 0 0 4px;
+}
+.brand h1 .accent { color: var(--summa-mint-2); }
+.brand .sub {
+  font-size: 12px;
+  color: var(--summa-ink-3);
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.level-pill {
+  display: inline-flex;
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: 99px;
+  padding: 4px;
+  gap: 2px;
+}
+.level-pill button {
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  font-family: var(--summa-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--summa-ink-3);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.level-pill button.active {
+  background: var(--summa-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(46,43,143,.2);
+}
+.level-pill button:not(.active):hover { color: var(--summa-primary); }
+
+/* ============ TOP-LEVEL TABS ============ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--summa-line);
+  padding-bottom: 0;
+}
+.tab {
+  background: transparent;
+  border: none;
+  padding: 14px 22px;
+  font-family: var(--summa-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--summa-ink-3);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  transition: all .15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab:hover { color: var(--summa-primary); }
+.tab.active {
+  color: var(--summa-primary);
+  border-bottom-color: var(--summa-primary);
+}
+.tab .tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--summa-soft-2);
+  color: var(--summa-ink-3);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tab.active .tab-num {
+  background: var(--summa-primary);
+  color: #fff;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============ CONSTRUCTION TYPE PICKER ============ */
+.constr-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.constr-card {
+  background: var(--summa-white);
+  border: 1.5px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  padding: 14px;
+  cursor: pointer;
+  transition: all .15s ease;
+  text-align: center;
+}
+.constr-card:hover {
+  border-color: var(--summa-primary);
+  transform: translateY(-1px);
+}
+.constr-card.selected {
+  border-color: var(--summa-primary);
+  background: var(--summa-mint-soft);
+  box-shadow: 0 0 0 3px rgba(46,43,143,.08);
+}
+.constr-card .cc-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+  color: var(--summa-primary);
+}
+.constr-card .cc-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--summa-ink);
+  margin-bottom: 3px;
+}
+.constr-card .cc-desc {
+  font-size: 11.5px;
+  color: var(--summa-ink-3);
+  line-height: 1.4;
+}
+
+/* ============ STEPS ============ */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-lg);
+  padding: 8px;
+  overflow-x: auto;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--summa-ink-3);
+  border-radius: var(--summa-r-md);
+  cursor: pointer;
+  transition: all .2s ease;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.step.active {
+  background: var(--summa-white);
+  color: var(--summa-primary);
+  box-shadow: var(--summa-shadow-sm);
+}
+.step.done { color: var(--summa-success); }
+.step.done .num {
+  background: var(--summa-success);
+  color: #fff;
+  border-color: var(--summa-success);
+}
+.step .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--summa-white);
+  border: 1.5px solid var(--summa-line-2);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step.active .num {
+  background: var(--summa-primary);
+  color: #fff;
+  border-color: var(--summa-primary);
+}
+
+/* ============ WORKSPACE ============ */
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+.workspace.full {
+  grid-template-columns: 1fr;
+}
+
+/* ============ PANELS ============ */
+.panel {
+  background: var(--summa-white);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.panel h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  margin: 0 0 14px;
+  letter-spacing: -.01em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.panel h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--summa-ink);
+  margin: 18px 0 10px;
+  letter-spacing: -.005em;
+}
+.panel p, .panel li {
+  font-size: 14px;
+  color: var(--summa-ink-2);
+  line-height: 1.65;
+}
+.panel.soft {
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+}
+.panel.tip {
+  background: var(--summa-mint-soft);
+  border: 1px solid var(--summa-mint);
+}
+.panel.tip h2, .panel.tip h3 { color: var(--summa-primary-3); }
+
+.badge {
+  background: var(--summa-mint-soft);
+  border: 1px solid var(--summa-mint);
+  color: var(--summa-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  letter-spacing: .04em;
+}
+.badge.count {
+  background: var(--summa-primary);
+  color: #fff;
+  border-color: var(--summa-primary);
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ============ CANVAS ============ */
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  background:
+    linear-gradient(var(--summa-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--summa-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  overflow: hidden;
+  cursor: crosshair;
+}
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============ TOOLBAR ============ */
+.canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  align-items: center;
+}
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--summa-white);
+  border: 1px solid var(--summa-line-2);
+  border-radius: var(--summa-r-sm);
+  padding: 8px 12px;
+  font-family: var(--summa-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--summa-ink-2);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.tool-btn:hover {
+  border-color: var(--summa-primary);
+  color: var(--summa-primary);
+}
+.tool-btn.active {
+  background: var(--summa-primary);
+  color: #fff;
+  border-color: var(--summa-primary);
+  box-shadow: 0 2px 8px rgba(46,43,143,.2);
+}
+.tool-btn .icon {
+  font-size: 14px;
+  font-weight: 700;
+}
+.tool-btn small {
+  background: var(--summa-soft-2);
+  color: var(--summa-ink-3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.tool-btn.active small {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+.toolbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--summa-line);
+  margin: 0 4px;
+}
+
+/* ============ DETECTED ============ */
+.detected {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.detected-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-sm);
+  font-size: 13px;
+  color: var(--summa-ink-2);
+}
+.detected-item .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--summa-mint-2);
+  flex-shrink: 0;
+}
+.detected-item.support .dot { background: var(--summa-primary); }
+.detected-item.load .dot { background: var(--summa-orange); }
+.detected-item.beam .dot { background: var(--summa-ink); }
+.empty-hint {
+  font-size: 13px;
+  color: var(--summa-ink-3);
+  font-style: italic;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+/* ============ CTAs ============ */
+.cta {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--summa-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--summa-r-md);
+  font-family: var(--summa-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  cursor: pointer;
+  transition: all .2s ease;
+  box-shadow: 0 4px 14px rgba(46,43,143,.18);
+}
+.cta:hover:not(:disabled) {
+  background: var(--summa-primary-3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(46,43,143,.25);
+}
+.cta:disabled {
+  background: var(--summa-soft-2);
+  color: var(--summa-ink-3);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.cta-row { display: flex; gap: 10px; }
+.cta-row .cta { flex: 1; }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--summa-white);
+  color: var(--summa-primary);
+  border: 1px solid var(--summa-line-2);
+  border-radius: var(--summa-r-md);
+  padding: 12px 20px;
+  font-family: var(--summa-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.btn-secondary:hover {
+  border-color: var(--summa-primary);
+  background: var(--summa-soft);
+}
+
+/* ============ FORM INPUTS ============ */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-sm);
+}
+.form-row .label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--summa-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-row .label .symbol {
+  font-family: var(--summa-mono);
+  background: var(--summa-white);
+  border: 1px solid var(--summa-line);
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: var(--summa-primary);
+  font-weight: 700;
+  font-size: 12px;
+}
+.input-with-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+input[type=number], input[type=text] {
+  width: 80px;
+  padding: 7px 10px;
+  border: 1px solid var(--summa-line-2);
+  border-radius: var(--summa-r-sm);
+  font-family: var(--summa-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--summa-ink);
+  background: var(--summa-white);
+  text-align: right;
+}
+input[type=number]:focus, input[type=text]:focus {
+  outline: none;
+  border-color: var(--summa-primary);
+  box-shadow: 0 0 0 3px rgba(46,43,143,.1);
+}
+.unit {
+  font-size: 12px;
+  color: var(--summa-ink-3);
+  font-weight: 500;
+  min-width: 30px;
+}
+
+/* ============ KCL MINI-LAB (Stap 1) ============ */
+.kcl-lab {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.kcl-canvas-wrap {
+  height: 380px;
+  background:
+    linear-gradient(var(--summa-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--summa-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  position: relative;
+}
+.kcl-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kcl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.slider-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 70px;
+  gap: 12px;
+  align-items: center;
+}
+.slider-row .lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--summa-ink);
+}
+.slider-row .val {
+  font-family: var(--summa-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--summa-primary);
+  background: var(--summa-soft);
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: var(--summa-primary);
+}
+
+/* ============ FORMULA / RESULT ============ */
+.formula {
+  font-family: var(--summa-mono);
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-left: 3px solid var(--summa-primary);
+  border-radius: var(--summa-r-sm);
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: var(--summa-ink);
+  margin: 8px 0;
+  line-height: 1.8;
+}
+.formula .var { color: var(--summa-primary); font-weight: 600; }
+.formula .res { color: var(--summa-success); font-weight: 700; }
+.formula .note {
+  font-family: var(--summa-sans);
+  color: var(--summa-ink-3);
+  font-size: 12px;
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.result-card {
+  background: var(--summa-mint-soft);
+  border: 1px solid var(--summa-mint);
+  border-radius: var(--summa-r-md);
+  padding: 18px 20px;
+  margin: 12px 0;
+}
+.result-card .res-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.result-card .res-value {
+  font-family: var(--summa-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--summa-primary-3);
+}
+.result-card .res-explain {
+  font-size: 13px;
+  color: var(--summa-ink-2);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* ============ COMPARE GRID (Stap 5) ============ */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px 60px;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--summa-white);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-sm);
+}
+.compare-row.header {
+  background: var(--summa-soft);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--summa-ink-3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.compare-row.correct { border-color: var(--summa-success); background: var(--summa-success-soft); }
+.compare-row.wrong { border-color: var(--summa-error); background: var(--summa-error-soft); }
+.compare-row .quantity {
+  font-weight: 700;
+  color: var(--summa-ink);
+  font-size: 14px;
+}
+.compare-row .quantity small {
+  display: block;
+  color: var(--summa-ink-3);
+  font-weight: 400;
+  font-size: 11px;
+}
+.compare-row .yours, .compare-row .real {
+  font-family: var(--summa-mono);
+  font-size: 14px;
+  text-align: right;
+}
+.compare-row .real { color: var(--summa-primary); font-weight: 700; }
+.compare-row .verdict {
+  font-size: 18px;
+  text-align: center;
+}
+
+/* ============ FBD STEP ============ */
+.fbd-instruction {
+  background: var(--summa-warn-soft);
+  border: 1px solid var(--summa-warn);
+  border-radius: var(--summa-r-sm);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--summa-ink);
+  line-height: 1.6;
+}
+.fbd-instruction strong { color: var(--summa-warn); }
+
+/* ============ EQUATIONS ============ */
+.eq-block {
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+.eq-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.eq-line {
+  font-family: var(--summa-mono);
+  font-size: 14px;
+  color: var(--summa-ink);
+  margin: 6px 0;
+  line-height: 1.7;
+}
+.eq-line .op { color: var(--summa-primary); font-weight: 700; }
+.eq-line .pos { color: var(--summa-success); }
+.eq-line .neg { color: var(--summa-error); }
+
+/* ============ HINT BUBBLE ============ */
+.hint-bubble {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--summa-primary);
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: var(--summa-r-md);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--summa-shadow-lg);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all .3s ease;
+  pointer-events: none;
+  z-index: 1000;
+  max-width: 320px;
+}
+.hint-bubble.show { opacity: 1; transform: translateY(0); }
+
+/* ============ ANGLE INPUT ============ */
+.angle-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,24,84,.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  backdrop-filter: blur(4px);
+}
+.angle-modal-overlay.show { display: flex; }
+.angle-modal {
+  background: var(--summa-white);
+  border-radius: var(--summa-r-lg);
+  padding: 28px;
+  max-width: 420px;
+  box-shadow: var(--summa-shadow-lg);
+}
+.angle-modal h3 {
+  margin: 0 0 8px;
+  color: var(--summa-primary);
+  font-size: 18px;
+}
+.angle-modal p {
+  font-size: 13px;
+  color: var(--summa-ink-2);
+  margin-bottom: 18px;
+}
+.angle-modal .modal-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.angle-modal .modal-row label {
+  flex: 1;
+  min-width: 110px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--summa-ink-2);
+}
+.angle-modal .modal-row label input { width: 100%; margin-top: 4px; }
+.angle-modal .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ============ PREDICTION ============ */
+.predict-card {
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.predict-card .pq {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--summa-ink);
+  margin-bottom: 8px;
+}
+.predict-card .pq small {
+  display: block;
+  font-weight: 400;
+  color: var(--summa-ink-3);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.predict-card .pin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.predict-card input { flex: 1; }
+
+/* ============ STEP-BY-STEP ============ */
+.step-solution {
+  counter-reset: ssol;
+}
+.step-solution .ss {
+  position: relative;
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-left: 3px solid var(--summa-primary);
+  border-radius: var(--summa-r-sm);
+  padding: 14px 18px 14px 48px;
+  margin-bottom: 10px;
+}
+.step-solution .ss::before {
+  counter-increment: ssol;
+  content: counter(ssol);
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--summa-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+.step-solution .ss .title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  margin-bottom: 4px;
+}
+.step-solution .ss .body {
+  font-size: 13px;
+  color: var(--summa-ink-2);
+  line-height: 1.65;
+}
+.step-solution .ss .formula {
+  margin-top: 6px;
+}
+
+/* ============ INTRO PANEL ============ */
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.intro-card {
+  background: var(--summa-soft);
+  border: 1px solid var(--summa-line);
+  border-radius: var(--summa-r-md);
+  padding: 16px;
+}
+.intro-card .ic-num {
+  font-family: var(--summa-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--summa-primary);
+  letter-spacing: .08em;
+}
+.intro-card .ic-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--summa-ink);
+  margin: 4px 0 6px;
+}
+.intro-card .ic-text {
+  font-size: 12.5px;
+  color: var(--summa-ink-2);
+  line-height: 1.55;
+}
+
+@media (max-width: 980px) {
+  .app { padding: 16px; }
+  .workspace { grid-template-columns: 1fr; }
+  .kcl-lab { grid-template-columns: 1fr; }
+  .intro-grid { grid-template-columns: 1fr; }
+  .canvas-wrap { height: 360px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <h1>Krachten<span class="accent">Lab</span></h1>
+      <span class="sub">resultanten · ontbinden · evenwicht · reactiekrachten · v0.2</span>
+    </div>
+    <div class="level-pill" id="levelPill">
+      <button data-level="basis" class="active">Basis</button>
+      <button data-level="midden">Midden</button>
+      <button data-level="gevorderd">Gevorderd</button>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabsBar">
+    <button class="tab" data-tab="resultant"><span class="tab-num">R</span> Resultanten</button>
+    <button class="tab active" data-tab="reactions"><span class="tab-num">A</span> Reactiekrachten</button>
+    <button class="tab" data-tab="free"><span class="tab-num">V</span> Vrije opgaven</button>
+  </div>
+
+  <!-- ============================================================
+       TAB: RESULTANTEN
+       ============================================================ -->
+  <div class="tab-panel" id="tabResultant">
+    <div class="workspace full">
+      <div class="panel">
+        <h2>Resultantenlab · twee krachten samenvoegen tot één <span class="badge">METHODE</span></h2>
+        <p>Twee krachten die op één punt aangrijpen kun je vervangen door één <strong>resultante kracht R</strong>.
+          Dat doe je grafisch met de <strong>parallelogramregel</strong> of <strong>driehoeksmethode</strong>, en rekenkundig
+          via componenten. Hieronder zie je ze alle drie naast elkaar.</p>
+
+        <div style="margin-top: 16px;">
+          <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+            <button class="tool-btn active" data-rmethod="parallel"><span class="icon">▱</span> Parallelogram</button>
+            <button class="tool-btn" data-rmethod="triangle"><span class="icon">△</span> Driehoek (kop-staart)</button>
+            <button class="tool-btn" data-rmethod="components"><span class="icon">⊥</span> Via componenten</button>
+            <div class="toolbar-divider"></div>
+            <button class="tool-btn" id="addForceBtn"><span class="icon">+</span> Extra kracht (max 4)</button>
+            <button class="tool-btn" id="resetForcesBtn">↻ Reset</button>
+          </div>
+        </div>
+
+        <div class="kcl-lab" style="margin-top: 8px;">
+          <div class="kcl-canvas-wrap" style="height: 440px;">
+            <canvas id="resCanvas"></canvas>
+          </div>
+          <div class="kcl-controls">
+            <div id="forceControls"></div>
+
+            <div class="formula" style="margin-top: 6px;">
+              <strong>Som componenten</strong><br>
+              R<sub>x</sub> = ΣF<sub>x</sub> = <span id="resRx" class="res">—</span> kN<br>
+              R<sub>y</sub> = ΣF<sub>y</sub> = <span id="resRy" class="res">—</span> kN
+            </div>
+            <div class="formula">
+              <strong>Grootte resultante</strong><br>
+              R = √(R<sub>x</sub>² + R<sub>y</sub>²) = <span id="resR" class="res">—</span> kN
+            </div>
+            <div class="formula">
+              <strong>Richting α</strong><br>
+              α = arctan(R<sub>y</sub> / R<sub>x</sub>) = <span id="resAng" class="res">—</span>°
+              <div class="note">gemeten t.o.v. de positieve x-as (naar rechts = 0°)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro-grid" style="margin-top: 18px;">
+          <div class="intro-card">
+            <div class="ic-num">01 / PARALLELOGRAM</div>
+            <div class="ic-title">Twee krachten op één punt</div>
+            <div class="ic-text">Teken de krachten als pijlen vanuit hetzelfde aspunt. Vul het parallelogram aan met evenwijdige lijnen. De diagonaal vanaf het aspunt = de resultante R.</div>
+          </div>
+          <div class="intro-card">
+            <div class="ic-num">02 / DRIEHOEK</div>
+            <div class="ic-title">Kop aan staart</div>
+            <div class="ic-text">Plaats F<sub>2</sub> met de staart aan de kop van F<sub>1</sub>. De resultante loopt dan van het beginpunt (staart F<sub>1</sub>) naar het eindpunt (kop F<sub>2</sub>). Handig bij meer dan 2 krachten.</div>
+          </div>
+          <div class="intro-card">
+            <div class="ic-num">03 / COMPONENTEN</div>
+            <div class="ic-title">Rekenkundig — exact</div>
+            <div class="ic-text">Ontbind elke kracht in F<sub>x</sub> en F<sub>y</sub> (sin/cos), tel ze los op tot R<sub>x</sub> en R<sub>y</sub>, en gebruik Pythagoras + arctan voor grootte en richting.</div>
+          </div>
+        </div>
+
+        <div class="panel tip" style="margin: 18px 0 0;">
+          <h3 style="margin: 0 0 6px;">Wanneer welke methode?</h3>
+          <p style="font-size: 13px; margin: 0;">
+            <strong>Schets snel:</strong> parallelogram (2 krachten) of driehoek (3+ krachten).
+            <strong>Exact rekenen:</strong> altijd via componenten — dat is wat je ook in evenwichtsvergelijkingen doet.
+            De componentenmethode is de schakel naar de rest van deze tool.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TAB: REACTIEKRACHTEN (het oude 5-stappenverhaal)
+       ============================================================ -->
+  <div class="tab-panel active" id="tabReactions">
+
+  <div class="steps" id="stepsBar">
+    <div class="step active" data-step="1"><span class="num">1</span> Krachten ontbinden</div>
+    <div class="step" data-step="2"><span class="num">2</span> Schets de constructie</div>
+    <div class="step" data-step="3"><span class="num">3</span> Vrijlichaamsschema</div>
+    <div class="step" data-step="4"><span class="num">4</span> Evenwicht opstellen</div>
+    <div class="step" data-step="5"><span class="num">5</span> Reken &amp; vergelijk</div>
+  </div>
+
+  <!-- ============ STEP 1: KRACHTEN ONTBINDEN ============ -->
+  <div id="step1" class="workspace full">
+    <div class="panel">
+      <h2>Stap 1 · Krachten ontbinden in componenten <span class="badge">FUNDAMENT</span></h2>
+      <p>Een schuine kracht <strong>F</strong> onder hoek <strong>α</strong> kun je vervangen door twee loodrechte componenten:
+        een horizontale <strong>F<sub>x</sub></strong> en een verticale <strong>F<sub>y</sub></strong>.
+        Sleep aan de slider om het te zien — de kracht verandert, de componenten reageren mee.</p>
+
+      <div class="kcl-lab" style="margin-top: 18px;">
+        <div class="kcl-canvas-wrap">
+          <canvas id="kclCanvas"></canvas>
+        </div>
+        <div class="kcl-controls">
+          <div class="slider-row">
+            <div class="lbl">Grootte F</div>
+            <input type="range" id="kclF" min="1" max="20" step="0.5" value="10">
+            <div class="val"><span id="kclFVal">10</span> kN</div>
+          </div>
+          <div class="slider-row">
+            <div class="lbl">Hoek α</div>
+            <input type="range" id="kclA" min="0" max="90" step="1" value="30">
+            <div class="val"><span id="kclAVal">30</span>°</div>
+          </div>
+
+          <div class="formula">
+            <span class="var">F<sub>x</sub></span> = F · cos(α) = <span id="kclFx" class="res">8.66</span> kN
+            <div class="note">horizontale component — wijst naar rechts</div>
+          </div>
+          <div class="formula">
+            <span class="var">F<sub>y</sub></span> = F · sin(α) = <span id="kclFy" class="res">5.00</span> kN
+            <div class="note">verticale component — wijst naar beneden</div>
+          </div>
+
+          <div class="panel tip" style="padding: 14px 16px; margin: 0;">
+            <h3 style="margin: 0 0 6px;">Waarom ontbinden?</h3>
+            <p style="font-size: 12.5px; margin: 0;">In evenwichtsvergelijkingen werken we apart met horizontale (ΣF<sub>x</sub>=0) en verticale (ΣF<sub>y</sub>=0) krachten. Een schuine kracht moet je dus eerst opsplitsen — anders kun je hem niet meenemen.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Onthoud deze drie</h3>
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="ic-num">01 / COS</div>
+          <div class="ic-title">F<sub>x</sub> = F · cos(α)</div>
+          <div class="ic-text">De cosinus gaat altijd bij de zijde díe aan de hoek vastzit. Hoek met de horizontaal → cos = horizontaal.</div>
+        </div>
+        <div class="intro-card">
+          <div class="ic-num">02 / SIN</div>
+          <div class="ic-title">F<sub>y</sub> = F · sin(α)</div>
+          <div class="ic-text">De sinus pakt de zijde tégenover de hoek. Hoek met de horizontaal → sin = verticaal (de zijde die "wegloopt" van de hoek).</div>
+        </div>
+        <div class="intro-card">
+          <div class="ic-num">03 / TEKEN</div>
+          <div class="ic-title">Let op richting</div>
+          <div class="ic-text">Een kracht naar links of beneden wordt <em>negatief</em>. We rekenen later met +rechts en +omhoog als afspraak.</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <button class="cta" id="toStep2Btn">Naar Stap 2 — de constructie schetsen →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STEP 2: SCHETSEN ============ -->
+  <div id="step2" class="workspace" style="display:none;">
+    <div>
+      <div class="panel">
+        <h2>Stap 2 · Schets de constructie</h2>
+        <p style="margin: 0 0 12px;">Kies eerst het type constructie. Teken dan de balk(en), plaats steunpunten en voeg lasten toe.</p>
+
+        <div class="constr-picker" id="constrPicker">
+          <div class="constr-card selected" data-constr="beam">
+            <div class="cc-icon">━</div>
+            <div class="cc-name">Balk op steunpunten</div>
+            <div class="cc-desc">Scharnier + rol — klassiek</div>
+          </div>
+          <div class="constr-card" data-constr="cantilever">
+            <div class="cc-icon">⊣</div>
+            <div class="cc-name">Uitkraging</div>
+            <div class="cc-desc">Eén inklemming aan de wand</div>
+          </div>
+          <div class="constr-card" data-constr="overhang">
+            <div class="cc-icon">━━┐</div>
+            <div class="cc-name">Balk met overstek</div>
+            <div class="cc-desc">2 steunpunten + uitstekend einde</div>
+          </div>
+          <div class="constr-card" data-constr="frame">
+            <div class="cc-icon">⌐</div>
+            <div class="cc-name">Portaal</div>
+            <div class="cc-desc">Verticale staander + ligger</div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="canvas-toolbar">
+          <button class="tool-btn active" data-tool="beam"><span class="icon">━</span> Balk <small>1</small></button>
+          <button class="tool-btn" data-tool="pin"><span class="icon">▲</span> Scharnier <small>2</small></button>
+          <button class="tool-btn" data-tool="roller"><span class="icon">○</span> Rol <small>3</small></button>
+          <button class="tool-btn" data-tool="fixed"><span class="icon">⊥</span> Inklemming <small>4</small></button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" data-tool="pointload"><span class="icon">↓</span> Puntlast <small>5</small></button>
+          <button class="tool-btn" data-tool="angleload"><span class="icon">↘</span> Schuine kracht <small>6</small></button>
+          <button class="tool-btn" data-tool="distload"><span class="icon">⇊</span> Verdeelde last <small>7</small></button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" id="undoBtn">↶ Undo</button>
+          <button class="tool-btn" id="clearBtn">Wissen</button>
+          <button class="tool-btn" id="exampleSimpleBtn">📐 Voorbeeld: simpel</button>
+          <button class="tool-btn" id="exampleAngleBtn">📐 Voorbeeld: schuin</button>
+          <button class="tool-btn" id="exampleCantBtn">📐 Uitkraging</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel tip">
+        <h2>Wat ga je tekenen?</h2>
+        <p style="font-size: 13px; margin: 0;">
+          Voor een <strong>statisch bepaalde</strong> constructie heb je nodig:
+          één <strong>scharnier</strong> (vangt verticaal én horizontaal op) en één <strong>rol</strong>
+          (vangt alleen verticaal op). Samen geeft dat 3 onbekenden — precies wat met
+          ΣF<sub>x</sub>=0, ΣF<sub>y</sub>=0 en ΣM=0 op te lossen is.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h2>Herkende elementen <span class="badge count" id="elemCount">0</span></h2>
+        <div class="detected" id="detectedList">
+          <div class="empty-hint">Begin met een balk te tekenen.</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-secondary" id="backTo1Btn">← Stap 1</button>
+        <button class="cta" id="toStep3Btn" disabled>Naar Stap 3 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STEP 3: VRIJLICHAAMSSCHEMA ============ -->
+  <div id="step3" class="workspace" style="display:none;">
+    <div>
+      <div class="panel">
+        <h2>Stap 3 · Vrijlichaamsschema (FBD)</h2>
+        <div class="fbd-instruction">
+          <strong>Je opdracht:</strong> Wat je net tekende is de werkelijkheid. In een vrijlichaamsschema (free body diagram)
+          vervangen we elk steunpunt door de krachten die het uitoefent op de balk. Vink hieronder per steunpunt aan welke
+          reactiekrachten je verwacht. Dat is de basis voor het rekenen.
+        </div>
+        <div class="canvas-wrap" style="height: 380px;">
+          <canvas id="fbdCanvas"></canvas>
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--summa-ink-2);">
+          <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 2px; background: var(--summa-primary);"></span> jouw aangenomen reactiekrachten</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 2px; background: var(--summa-orange);"></span> de belastingen die je tekende</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2>Per steunpunt: welke reactie?</h2>
+        <p style="font-size: 12.5px; color: var(--summa-ink-2); margin-bottom: 10px;">Een <strong>scharnier</strong> geeft een H- én V-reactie. Een <strong>rol</strong> geeft alléén een V-reactie (loodrecht op rol-vlak).</p>
+        <div id="reactionList"></div>
+      </div>
+
+      <div class="panel tip">
+        <h2>Tip: tekenconventie</h2>
+        <p style="font-size: 12.5px; margin: 0;">Teken alle onbekende reacties naar boven (V) en naar rechts (H). Komt er straks een <em>negatieve</em> uitkomst uit? Dan wijst de echte reactie de andere kant op — dat is geen fout, dat is een signaal.</p>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-secondary" id="backTo2Btn">← Stap 2</button>
+        <button class="cta" id="toStep4Btn">Naar Stap 4 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STEP 4: EVENWICHT ============ -->
+  <div id="step4" class="workspace" style="display:none;">
+    <div>
+      <div class="panel">
+        <h2>Stap 4 · Evenwicht opstellen</h2>
+        <p>Voor een statisch bepaalde balk gelden drie evenwichtsvergelijkingen.
+          Eerst kennismaken — vul daarna in stap 5 je voorspelling in, en zien we of het klopt.</p>
+
+        <div class="eq-block">
+          <div class="eq-title">1 · Som horizontale krachten = 0</div>
+          <div class="eq-line">ΣF<sub>x</sub> = 0   <span style="color: var(--summa-ink-3);">→ horizontaal moet alles tegen elkaar wegvallen</span></div>
+          <div class="eq-line" id="eqFxBuild" style="color: var(--summa-ink-2);">…</div>
+        </div>
+
+        <div class="eq-block">
+          <div class="eq-title">2 · Som verticale krachten = 0</div>
+          <div class="eq-line">ΣF<sub>y</sub> = 0   <span style="color: var(--summa-ink-3);">→ wat omhoog wijst moet evenveel zijn als wat naar beneden wijst</span></div>
+          <div class="eq-line" id="eqFyBuild" style="color: var(--summa-ink-2);">…</div>
+        </div>
+
+        <div class="eq-block">
+          <div class="eq-title">3 · Som momenten om een punt = 0</div>
+          <div class="eq-line">ΣM<sub>A</sub> = 0   <span style="color: var(--summa-ink-3);">→ kies een punt waar veel onbekenden in 0 vallen, meestal het scharnier links</span></div>
+          <div class="eq-line" id="eqMBuild" style="color: var(--summa-ink-2);">…</div>
+        </div>
+
+        <div class="panel tip" style="margin-bottom: 0;">
+          <h3 style="margin: 0 0 6px;">Slim kiezen van het moment-punt</h3>
+          <p style="font-size: 12.5px; margin: 0;">Kies een punt waar een onbekende reactiekracht aangrijpt — dan valt die kracht uit de momentvergelijking (arm = 0). Daarmee houd je één onbekende per vergelijking over, en hoef je geen stelsel op te lossen.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2>Bekende waarden uit je schets</h2>
+        <div id="givenValues"></div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-secondary" id="backTo3Btn">← Stap 3</button>
+        <button class="cta" id="toStep5Btn">Naar Stap 5 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STEP 5: REKEN & VERGELIJK ============ -->
+  <div id="step5" class="workspace" style="display:none;">
+    <div>
+      <div class="panel">
+        <h2>Stap 5 · Voorspel, reken, vergelijk</h2>
+        <p>Vul eerst zelf je voorspelling in voor elke reactiekracht (in kN — denk aan + of −).
+          Klik daarna op "Vergelijk". Je ziet meteen wat klopt en — als het niet klopt — krijg je een uitwerking
+          stap-voor-stap te zien.</p>
+
+        <h3 style="margin-top: 18px;">Jouw voorspellingen</h3>
+        <div id="predictList"></div>
+
+        <button class="cta" id="compareBtn" style="margin-top: 14px;">Vergelijk met berekening</button>
+      </div>
+
+      <div class="panel" id="resultsPanel" style="display:none;">
+        <h2>Resultaat <span class="badge" id="resultBadge">—</span></h2>
+        <div class="compare-grid">
+          <div class="compare-row header">
+            <div>Reactiekracht</div>
+            <div style="text-align: right;">Jouw antwoord</div>
+            <div style="text-align: right;">Berekend</div>
+            <div style="text-align: center;">✓ / ✕</div>
+          </div>
+          <div id="compareRows"></div>
+        </div>
+
+        <h3 style="margin-top: 22px;">Stap-voor-stap uitwerking</h3>
+        <div class="step-solution" id="stepSolution"></div>
+
+        <h3 style="margin-top: 22px;">Controle: kloppen de evenwichten?</h3>
+        <div id="equilibriumCheck"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2>Snel-referentie</h2>
+        <div class="formula" style="margin: 0 0 8px;"><strong>ΣF<sub>x</sub> = 0</strong> alles horizontaal</div>
+        <div class="formula" style="margin: 0 0 8px;"><strong>ΣF<sub>y</sub> = 0</strong> alles verticaal</div>
+        <div class="formula" style="margin: 0;"><strong>ΣM = 0</strong> om een gekozen punt</div>
+
+        <h3 style="margin-top: 18px;">Tekenconventie</h3>
+        <ul style="font-size: 13px; padding-left: 18px; margin: 0; color: var(--summa-ink-2);">
+          <li>Krachten naar <strong>rechts</strong> en <strong>omhoog</strong> = positief</li>
+          <li>Momenten <strong>tegen de klok</strong> = positief</li>
+          <li>Een negatief antwoord = richting omgekeerd</li>
+        </ul>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-secondary" id="backTo4Btn">← Stap 4</button>
+        <button class="btn-secondary" id="restartBtn">↻ Opnieuw</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /tabReactions -->
+
+  <!-- ============================================================
+       TAB: VRIJE OPGAVEN
+       ============================================================ -->
+  <div class="tab-panel" id="tabFree">
+    <div class="workspace">
+      <div>
+        <div class="panel">
+          <h2>Vrije opgaven · oefenen met willekeurige configuraties <span class="badge">OEFEN</span></h2>
+          <p>Klik op <strong>Genereer opgave</strong> — KrachtenLab maakt een nieuwe configuratie passend bij jouw niveau.
+            De opgave wordt automatisch geladen in het Reactiekrachten-traject (stap 2 t/m 5).</p>
+
+          <div class="canvas-wrap" style="height: 340px; margin-top: 14px;">
+            <canvas id="freeCanvas"></canvas>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+            <button class="cta" id="genBtn" style="flex: 1;">🎲 Genereer opgave</button>
+            <button class="btn-secondary" id="loadInTrackBtn">→ Laad in reactiekrachten-traject</button>
+          </div>
+        </div>
+
+        <div class="panel" id="freeAnswerPanel" style="display:none;">
+          <h2>Voorspel je antwoord</h2>
+          <p style="font-size: 13px; color: var(--summa-ink-2);">Voor wie snel wil checken zonder het hele traject te doorlopen — vul de reacties in en klik vergelijken.</p>
+          <div id="freePredictList"></div>
+          <button class="cta" id="freeCompareBtn" style="margin-top: 10px;">Vergelijk</button>
+          <div id="freeResults" style="margin-top: 14px;"></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="panel">
+          <h2>Opgave-instellingen</h2>
+          <div class="form-row" style="grid-template-columns: 1fr;">
+            <div class="label">Type constructie</div>
+            <select id="genType" style="width: 100%; padding: 8px 10px; border: 1px solid var(--summa-line-2); border-radius: 8px; font-family: var(--summa-sans); font-size: 13px;">
+              <option value="auto">Automatisch (passend bij niveau)</option>
+              <option value="beam">Balk op 2 steunpunten</option>
+              <option value="cantilever">Uitkraging (inklemming)</option>
+              <option value="overhang">Balk met overstek</option>
+              <option value="frame">Portaal</option>
+            </select>
+          </div>
+
+          <h3>Per niveau krijg je:</h3>
+          <div class="intro-card" style="margin-bottom: 8px;">
+            <div class="ic-num">BASIS</div>
+            <div class="ic-text" style="margin-top: 4px;">Balk op 2 steunpunten, 1–2 verticale puntlasten of een gelijkmatige verdeelde last.</div>
+          </div>
+          <div class="intro-card" style="margin-bottom: 8px;">
+            <div class="ic-num">MIDDEN</div>
+            <div class="ic-text" style="margin-top: 4px;">Schuine kracht, uitkraging met inklemming, óf balk met overstek.</div>
+          </div>
+          <div class="intro-card">
+            <div class="ic-num">GEVORDERD</div>
+            <div class="ic-text" style="margin-top: 4px;">Combinaties: meerdere schuine krachten, portaal met horizontale belasting, of overstek + schuine kracht.</div>
+          </div>
+        </div>
+
+        <div class="panel tip">
+          <h3 style="margin: 0 0 6px;">Werkwijze</h3>
+          <p style="font-size: 12.5px; margin: 0;">Klik <em>Genereer</em>, schat eerst zelf de reacties (op intuïtie of berekening), en klik <em>Laad in reactiekrachten-traject</em> om door alle stappen te lopen. Zo bouw je gevoel én rekenvaardigheid op.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Modal voor schuine krachten -->
+<div class="angle-modal-overlay" id="angleModal">
+  <div class="angle-modal">
+    <h3>Schuine kracht — geef hoek en grootte</h3>
+    <p>De hoek <strong>α</strong> meet je vanaf de horizontaal (de balk-as). 0° = horizontaal, 90° = recht naar beneden.</p>
+    <div class="modal-row">
+      <label>Grootte F (kN)<input type="number" id="modalF" value="10" step="0.5"></label>
+      <label>Hoek α (°)<input type="number" id="modalA" value="45" step="1"></label>
+    </div>
+    <div class="modal-row">
+      <label style="flex: 1 1 100%;">Richting horizontaal
+        <select id="modalDir" style="width: 100%; padding: 7px 10px; border: 1px solid var(--summa-line-2); border-radius: 8px; font-family: var(--summa-mono); font-size: 13px; margin-top: 4px;">
+          <option value="right">naar rechts (→)</option>
+          <option value="left">naar links (←)</option>
+        </select>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="modalCancel">Annuleer</button>
+      <button class="cta" id="modalOk" style="width: auto; padding: 12px 22px;">Plaats kracht</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint-bubble" id="hintBubble"></div>
+
+<script>
+/* ============================================================
+   KRACHTENLAB — Reactiekrachten & evenwicht
+   Pedagogische opbouw:
+   1. Krachten ontbinden (sin/cos visueel)
+   2. Constructie schetsen (balk + steunpunten + lasten)
+   3. Vrijlichaamsschema (reactiekrachten leren herkennen)
+   4. Evenwichtsvergelijkingen kennismaken
+   5. Voorspellen → berekenen → vergelijken → stap-voor-stap
+
+   Statisch bepaalde balken: 1 scharnier + 1 rol (3 reacties).
+   ============================================================ */
+
+const state = {
+  step: 1,
+  level: 'basis',
+  tool: 'beam',
+  beam: null,
+  supports: [],     // {type: 'pin'|'roller', x, y}
+  loads: [],        // {type: 'point'|'angle'|'dist', x, x2?, F?, angle?, dir?, q?}
+  drawing: false,
+  startX: 0, startY: 0,
+  history: [],
+  spans: { L: 6 },  // physical length default
+  reactionAssumptions: {}, // user choices per support in step 3
+  predictions: {},  // user values in step 5
+  pendingAnglePoint: null,
+  results: null
+};
+
+/* ============================================================
+   STEP 1 — KRACHTEN ONTBINDEN (mini-lab)
+   ============================================================ */
+
+const kclCanvas = document.getElementById('kclCanvas');
+const kclCtx = kclCanvas.getContext('2d');
+
+function resizeKclCanvas() {
+  const wrap = kclCanvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  kclCanvas.width = rect.width * dpr;
+  kclCanvas.height = rect.height * dpr;
+  kclCanvas.style.width = rect.width + 'px';
+  kclCanvas.style.height = rect.height + 'px';
+  kclCtx.setTransform(1, 0, 0, 1, 0, 0);
+  kclCtx.scale(dpr, dpr);
+  drawKcl();
+}
+
+function drawKcl() {
+  const F = parseFloat(document.getElementById('kclF').value);
+  const a = parseFloat(document.getElementById('kclA').value);
+  const aRad = a * Math.PI / 180;
+  const Fx = F * Math.cos(aRad);
+  const Fy = F * Math.sin(aRad);
+
+  document.getElementById('kclFVal').textContent = F.toFixed(F % 1 === 0 ? 0 : 1);
+  document.getElementById('kclAVal').textContent = a.toFixed(0);
+  document.getElementById('kclFx').textContent = Fx.toFixed(2);
+  document.getElementById('kclFy').textContent = Fy.toFixed(2);
+
+  const w = kclCanvas.clientWidth;
+  const h = kclCanvas.clientHeight;
+  kclCtx.clearRect(0, 0, w, h);
+
+  // Schaal eerst bepalen op basis van canvas-afmetingen
+  const padding = 80;
+  const maxW = w - 2 * padding;
+  const maxH = h - 2 * padding;
+  const scale = Math.min(maxW / 20, maxH / 20);  // 20 = max F
+
+  // Aspunt: zorg dat hele parallelogram in beeld past
+  const ox = padding;
+  const oy = padding;
+  const vx = Fx * scale;
+  const vy = Fy * scale;
+
+  // Stippellijn parallelogram (op de achtergrond)
+  kclCtx.strokeStyle = '#c5c5d8';
+  kclCtx.setLineDash([4, 4]);
+  kclCtx.lineWidth = 1;
+  kclCtx.beginPath();
+  kclCtx.moveTo(ox + vx, oy);
+  kclCtx.lineTo(ox + vx, oy + vy);
+  kclCtx.moveTo(ox, oy + vy);
+  kclCtx.lineTo(ox + vx, oy + vy);
+  kclCtx.stroke();
+  kclCtx.setLineDash([]);
+
+  // Horizontale referentielijn (lichter)
+  kclCtx.strokeStyle = '#d5d5e4';
+  kclCtx.lineWidth = 1;
+  kclCtx.setLineDash([2, 3]);
+  kclCtx.beginPath();
+  kclCtx.moveTo(ox - 20, oy);
+  kclCtx.lineTo(w - 20, oy);
+  kclCtx.stroke();
+  kclCtx.setLineDash([]);
+
+  // Fx component (langs de horizontaal, onder de balk-as)
+  if (vx > 8) {
+    drawArrow(kclCtx, ox, oy, ox + vx, oy, '#5acabc', 2.5);
+    kclCtx.fillStyle = '#2d8f6b';
+    kclCtx.font = 'bold 12px Manrope';
+    const fxText = 'Fx = ' + Fx.toFixed(2) + ' kN';
+    const tw = kclCtx.measureText(fxText).width;
+    // Label boven de pijl (op as-lijn), gecentreerd onder de pijl
+    kclCtx.fillText(fxText, ox + vx / 2 - tw / 2, oy - 6);
+  }
+  // Fy component (rechts van het eindpunt, naar beneden)
+  if (vy > 8) {
+    drawArrow(kclCtx, ox + vx, oy, ox + vx, oy + vy, '#5acabc', 2.5);
+    kclCtx.fillStyle = '#2d8f6b';
+    kclCtx.font = 'bold 12px Manrope';
+    kclCtx.fillText('Fy = ' + Fy.toFixed(2) + ' kN', ox + vx + 10, oy + vy / 2 + 4);
+  }
+
+  // Hoekboog
+  if (a > 2 && a < 88) {
+    kclCtx.strokeStyle = '#2E2B8F';
+    kclCtx.lineWidth = 1.5;
+    kclCtx.beginPath();
+    kclCtx.arc(ox, oy, 36, 0, aRad);
+    kclCtx.stroke();
+    kclCtx.fillStyle = '#2E2B8F';
+    kclCtx.font = '600 13px Manrope';
+    const labelAng = aRad / 2;
+    kclCtx.fillText('α = ' + a + '°', ox + Math.cos(labelAng) * 48, oy + Math.sin(labelAng) * 48 + 4);
+  }
+
+  // De schuine kracht F zelf
+  drawArrow(kclCtx, ox, oy, ox + vx, oy + vy, '#2E2B8F', 3.5);
+
+  // Label F — voorbij het eindpunt van de pijl, in de richting waar de pijl wijst
+  const endX = ox + vx;
+  const endY = oy + vy;
+  kclCtx.fillStyle = '#2E2B8F';
+  kclCtx.font = 'bold 14px Manrope';
+  const fLabel = 'F = ' + F.toFixed(F % 1 === 0 ? 0 : 1) + ' kN';
+  // Plaats label voorbij het eindpunt langs de pijl-richting
+  const extend = 12;
+  const labX = endX + Math.cos(aRad) * extend;
+  const labY = endY + Math.sin(aRad) * extend + 14;
+  kclCtx.fillText(fLabel, labX, labY);
+
+  // Aspunt (zwart cirkeltje) — bovenop alles
+  kclCtx.fillStyle = '#1a1854';
+  kclCtx.beginPath();
+  kclCtx.arc(ox, oy, 5, 0, 2 * Math.PI);
+  kclCtx.fill();
+}
+
+document.getElementById('kclF').addEventListener('input', drawKcl);
+document.getElementById('kclA').addEventListener('input', drawKcl);
+
+/* ============================================================
+   ARROW + UTILITY DRAWING
+   ============================================================ */
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  ctx.lineCap = 'round';
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  const ang = Math.atan2(dy, dx);
+  const head = Math.min(12, len * 0.3);
+  const bodyX = x2 - Math.cos(ang) * head * 0.4;
+  const bodyY = y2 - Math.sin(ang) * head * 0.4;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(bodyX, bodyY);
+  ctx.stroke();
+  // pijlpunt (driehoek)
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(ang) * head + Math.sin(ang) * head * 0.45,
+             y2 - Math.sin(ang) * head - Math.cos(ang) * head * 0.45);
+  ctx.lineTo(x2 - Math.cos(ang) * head - Math.sin(ang) * head * 0.45,
+             y2 - Math.sin(ang) * head + Math.cos(ang) * head * 0.45);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/* ============================================================
+   STEP 2 — TEKENPANEEL
+   ============================================================ */
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrap = canvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(dpr, dpr);
+  redraw();
+}
+
+function pos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+}
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', moveDraw);
+canvas.addEventListener('mouseup', endDraw);
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove', moveDraw, { passive: false });
+canvas.addEventListener('touchend', endDraw);
+
+function startDraw(e) {
+  e.preventDefault();
+  const p = pos(e);
+  if (state.tool === 'beam') {
+    pushHistory();
+    state.drawing = true;
+    state.startX = p.x; state.startY = p.y;
+  } else if (state.tool === 'distload') {
+    if (!state.beam) return flashHint('Teken eerst een balk');
+    pushHistory();
+    state.drawing = true;
+    state.startX = p.x;
+  } else {
+    if (!state.beam) return flashHint('Teken eerst een balk');
+    placeSymbol(p);
+  }
+}
+
+function moveDraw(e) {
+  if (!state.drawing) return;
+  e.preventDefault();
+  const p = pos(e);
+  redraw();
+  if (state.tool === 'beam') drawTempBeam(state.startX, state.startY, p.x, p.y);
+  else if (state.tool === 'distload') drawTempDist(state.startX, p.x);
+}
+
+function endDraw(e) {
+  if (!state.drawing) return;
+  state.drawing = false;
+  const p = e.changedTouches
+    ? { x: e.changedTouches[0].clientX - canvas.getBoundingClientRect().left,
+        y: e.changedTouches[0].clientY - canvas.getBoundingClientRect().top }
+    : pos(e);
+  if (state.tool === 'beam') {
+    const dx = Math.abs(p.x - state.startX);
+    if (dx < 30) return redraw();
+    const avgY = (state.startY + p.y) / 2;
+    state.beam = {
+      x1: Math.min(state.startX, p.x), y1: avgY,
+      x2: Math.max(state.startX, p.x), y2: avgY
+    };
+  } else if (state.tool === 'distload') {
+    if (!state.beam) return;
+    const x1 = Math.max(state.beam.x1, Math.min(state.startX, p.x));
+    const x2 = Math.min(state.beam.x2, Math.max(state.startX, p.x));
+    if (x2 - x1 < 20) return redraw();
+    state.loads.push({ type: 'dist', x: x1, x2: x2, q: 5 });
+  }
+  redraw();
+  updateDetected();
+}
+
+function placeSymbol(p) {
+  if (!state.beam) return;
+  const beamY = state.beam.y1;
+  const beamX = Math.max(state.beam.x1, Math.min(state.beam.x2, p.x));
+  if (Math.abs(p.y - beamY) > 40) return flashHint('Klik dichter bij de balk');
+  pushHistory();
+  if (['pin', 'roller'].includes(state.tool)) {
+    state.supports.push({ type: state.tool, x: beamX, y: beamY });
+    state.supports.sort((a, b) => a.x - b.x);
+  } else if (state.tool === 'pointload') {
+    state.loads.push({ type: 'point', x: beamX, y: beamY, F: 10 });
+  } else if (state.tool === 'angleload') {
+    state.pendingAnglePoint = { x: beamX, y: beamY };
+    document.getElementById('angleModal').classList.add('show');
+  }
+  redraw();
+  updateDetected();
+}
+
+/* ============================================================
+   ANGLE MODAL
+   ============================================================ */
+
+document.getElementById('modalOk').addEventListener('click', () => {
+  const F = parseFloat(document.getElementById('modalF').value) || 10;
+  const a = parseFloat(document.getElementById('modalA').value) || 45;
+  const dir = document.getElementById('modalDir').value;
+  if (state.pendingAnglePoint) {
+    state.loads.push({
+      type: 'angle',
+      x: state.pendingAnglePoint.x,
+      y: state.pendingAnglePoint.y,
+      F: F, angle: a, dir: dir
+    });
+    state.pendingAnglePoint = null;
+  }
+  document.getElementById('angleModal').classList.remove('show');
+  redraw();
+  updateDetected();
+});
+
+document.getElementById('modalCancel').addEventListener('click', () => {
+  state.pendingAnglePoint = null;
+  document.getElementById('angleModal').classList.remove('show');
+});
+
+/* ============================================================
+   HISTORY + TOOLBAR
+   ============================================================ */
+
+function pushHistory() {
+  state.history.push(JSON.stringify({
+    beam: state.beam, supports: state.supports, loads: state.loads
+  }));
+  if (state.history.length > 30) state.history.shift();
+}
+
+document.getElementById('undoBtn').addEventListener('click', () => {
+  if (!state.history.length) return;
+  const last = JSON.parse(state.history.pop());
+  state.beam = last.beam; state.supports = last.supports; state.loads = last.loads;
+  redraw(); updateDetected();
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  pushHistory();
+  state.beam = null; state.supports = []; state.loads = [];
+  redraw(); updateDetected();
+});
+
+document.getElementById('exampleSimpleBtn').addEventListener('click', () => {
+  pushHistory();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  state.beam = { x1: w*0.1, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+  state.supports = [
+    { type: 'pin', x: w*0.15, y: h*0.5 },
+    { type: 'roller', x: w*0.85, y: h*0.5 }
+  ];
+  state.loads = [
+    { type: 'point', x: w*0.4, y: h*0.5, F: 8 },
+    { type: 'point', x: w*0.65, y: h*0.5, F: 5 }
+  ];
+  state.spans.L = 6;
+  redraw(); updateDetected();
+});
+
+document.getElementById('exampleAngleBtn').addEventListener('click', () => {
+  pushHistory();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  state.beam = { x1: w*0.1, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+  state.supports = [
+    { type: 'pin', x: w*0.15, y: h*0.5 },
+    { type: 'roller', x: w*0.85, y: h*0.5 }
+  ];
+  state.loads = [
+    { type: 'angle', x: w*0.5, y: h*0.5, F: 10, angle: 60, dir: 'right' }
+  ];
+  state.spans.L = 6;
+  redraw(); updateDetected();
+});
+
+document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.tool = btn.dataset.tool;
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (state.step !== 2) return;
+  if (document.activeElement && ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const map = {'1':'beam','2':'pin','3':'roller','4':'pointload','5':'angleload','6':'distload'};
+  if (map[e.key]) {
+    const btn = document.querySelector(`.tool-btn[data-tool="${map[e.key]}"]`);
+    if (btn) btn.click();
+  }
+});
+
+/* ============================================================
+   DRAWING — BEAM / SUPPORTS / LOADS
+   ============================================================ */
+
+function redraw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  if (state.beam) drawBeam(state.beam);
+  state.supports.forEach(s => drawSupport(s));
+  state.loads.forEach(l => drawLoad(l));
+}
+
+function drawBeam(b) {
+  ctx.strokeStyle = '#1a1854';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(b.x1, b.y1);
+  ctx.lineTo(b.x2, b.y2);
+  ctx.stroke();
+
+  // Schaal-label (lengte)
+  ctx.fillStyle = '#7a78a0';
+  ctx.font = '500 11px Manrope';
+  ctx.fillText('L = ' + state.spans.L + ' m', (b.x1+b.x2)/2 - 20, b.y1 + 26);
+
+  // Maatpijlen aan eindpunten
+  ctx.strokeStyle = '#d5d5e4';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(b.x1, b.y1 + 16);
+  ctx.lineTo(b.x2, b.y2 + 16);
+  ctx.stroke();
+}
+
+function drawTempBeam(x1, y1, x2, y2) {
+  ctx.strokeStyle = 'rgba(46,43,143,0.5)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawSupport(s) {
+  ctx.strokeStyle = '#2E2B8F';
+  ctx.fillStyle = '#2E2B8F';
+  ctx.lineWidth = 2;
+
+  if (s.type === 'pin') {
+    // Driehoekje
+    const sz = 14;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y + 3);
+    ctx.lineTo(s.x - sz, s.y + sz + 3);
+    ctx.lineTo(s.x + sz, s.y + sz + 3);
+    ctx.closePath();
+    ctx.stroke();
+    // Hatching grond
+    drawGround(s.x, s.y + sz + 3);
+    // Label
+    ctx.fillStyle = '#2E2B8F';
+    ctx.font = 'bold 12px Manrope';
+    ctx.fillText('A', s.x - 4, s.y + sz + 38);
+  } else if (s.type === 'roller') {
+    const sz = 14;
+    // Driehoek met cirkeltjes eronder
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y + 3);
+    ctx.lineTo(s.x - sz, s.y + sz - 1);
+    ctx.lineTo(s.x + sz, s.y + sz - 1);
+    ctx.closePath();
+    ctx.stroke();
+    // 2 cirkels
+    ctx.beginPath();
+    ctx.arc(s.x - 6, s.y + sz + 4, 4, 0, 2*Math.PI);
+    ctx.arc(s.x + 6, s.y + sz + 4, 4, 0, 2*Math.PI);
+    ctx.stroke();
+    drawGround(s.x, s.y + sz + 11);
+    ctx.fillStyle = '#2E2B8F';
+    ctx.font = 'bold 12px Manrope';
+    ctx.fillText('B', s.x - 4, s.y + sz + 38);
+  }
+
+  // Positielabel (x-coord in m)
+  if (state.beam) {
+    const xRel = (s.x - state.beam.x1) / (state.beam.x2 - state.beam.x1);
+    const xM = (xRel * state.spans.L).toFixed(1);
+    ctx.fillStyle = '#7a78a0';
+    ctx.font = '500 10px JetBrains Mono';
+    ctx.fillText('x=' + xM + 'm', s.x - 16, s.y - 8);
+  }
+}
+
+function drawGround(cx, baseY) {
+  const w = 24;
+  ctx.strokeStyle = '#2E2B8F';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - w, baseY);
+  ctx.lineTo(cx + w, baseY);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  for (let i = -w; i < w; i += 6) {
+    ctx.beginPath();
+    ctx.moveTo(cx + i, baseY);
+    ctx.lineTo(cx + i - 4, baseY + 5);
+    ctx.stroke();
+  }
+}
+
+function drawLoad(l) {
+  if (l.type === 'point') {
+    drawArrow(ctx, l.x, l.y - 60, l.x, l.y - 6, '#d97645', 2.5);
+    ctx.fillStyle = '#d97645';
+    ctx.font = 'bold 12px Manrope';
+    ctx.fillText('F = ' + l.F + ' kN', l.x + 8, l.y - 36);
+  } else if (l.type === 'angle') {
+    const aRad = l.angle * Math.PI / 180;
+    const len = 70;
+    const dirSign = l.dir === 'right' ? 1 : -1;
+    // Pijl wijst NAAR het aspunt vanaf bovenaf
+    const sx = l.x - dirSign * len * Math.cos(aRad);
+    const sy = l.y - 6 - len * Math.sin(aRad);
+    drawArrow(ctx, sx, sy, l.x - dirSign * 8, l.y - 6, '#d97645', 2.5);
+    ctx.fillStyle = '#d97645';
+    ctx.font = 'bold 12px Manrope';
+    ctx.fillText('F = ' + l.F + ' kN', sx + 6, sy - 4);
+    ctx.font = '500 11px Manrope';
+    ctx.fillStyle = '#b8862f';
+    ctx.fillText('α = ' + l.angle + '°', sx + 6, sy + 12);
+
+    // Hoekboogje bij aspunt
+    ctx.strokeStyle = '#b8862f';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y - 6, 20, Math.PI + (dirSign === 1 ? -aRad : -Math.PI + aRad),
+            Math.PI, dirSign === -1);
+    ctx.stroke();
+  } else if (l.type === 'dist') {
+    const y = l.y || (state.beam ? state.beam.y1 : 200);
+    const top = y - 36;
+    ctx.fillStyle = 'rgba(217,118,69,0.12)';
+    ctx.fillRect(l.x, top, l.x2 - l.x, 36);
+    ctx.strokeStyle = '#d97645';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(l.x, top);
+    ctx.lineTo(l.x2, top);
+    ctx.stroke();
+    // Verticale pijltjes
+    const step = 14;
+    for (let x = l.x + 4; x < l.x2; x += step) {
+      drawArrow(ctx, x, top + 2, x, y - 4, '#d97645', 1.2);
+    }
+    ctx.fillStyle = '#d97645';
+    ctx.font = 'bold 11px Manrope';
+    ctx.fillText('q = ' + (l.q || 5) + ' kN/m', l.x + 4, top - 4);
+  }
+}
+
+function drawTempDist(x1, x2) {
+  if (!state.beam) return;
+  const y = state.beam.y1;
+  const top = y - 36;
+  const a = Math.min(x1, x2), b = Math.max(x1, x2);
+  ctx.fillStyle = 'rgba(217,118,69,0.18)';
+  ctx.fillRect(a, top, b - a, 36);
+  ctx.strokeStyle = '#d97645';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(a, top, b - a, 36);
+  ctx.setLineDash([]);
+}
+
+/* ============================================================
+   DETECTED PANEL
+   ============================================================ */
+
+function updateDetected() {
+  const list = document.getElementById('detectedList');
+  const count = (state.beam ? 1 : 0) + state.supports.length + state.loads.length;
+  document.getElementById('elemCount').textContent = count;
+
+  if (!state.beam) {
+    list.innerHTML = '<div class="empty-hint">Begin met een balk te tekenen.</div>';
+    document.getElementById('toStep3Btn').disabled = true;
+    return;
+  }
+
+  const items = [];
+  items.push(`<div class="detected-item beam"><span class="dot"></span><span>Balk · lengte ${state.spans.L} m</span></div>`);
+  state.supports.forEach((s, i) => {
+    const xRel = (s.x - state.beam.x1) / (state.beam.x2 - state.beam.x1);
+    const xM = (xRel * state.spans.L).toFixed(1);
+    items.push(`<div class="detected-item support">
+      <span class="dot"></span>
+      <span><strong>${s.type === 'pin' ? 'Scharnier' : 'Rol'} ${String.fromCharCode(65 + i)}</strong> · x = ${xM} m</span>
+    </div>`);
+  });
+  state.loads.forEach((l, i) => {
+    let txt = '';
+    if (l.type === 'point') txt = `Puntlast · F = ${l.F} kN ↓`;
+    else if (l.type === 'angle') txt = `Schuine kracht · F = ${l.F} kN, α = ${l.angle}° (${l.dir === 'right' ? '→' : '←'})`;
+    else if (l.type === 'dist') txt = `Verdeelde last · q = ${l.q} kN/m`;
+    items.push(`<div class="detected-item load"><span class="dot"></span><span>${txt}</span></div>`);
+  });
+  list.innerHTML = items.join('');
+
+  // Stap 3 enableable wanneer er minstens 2 steunpunten en 1 last is
+  const ok = state.supports.length >= 2 && state.loads.length >= 1;
+  document.getElementById('toStep3Btn').disabled = !ok;
+}
+
+/* ============================================================
+   STEP 3 — FBD CANVAS
+   ============================================================ */
+
+const fbdCanvas = document.getElementById('fbdCanvas');
+const fbdCtx = fbdCanvas.getContext('2d');
+
+function resizeFbd() {
+  const wrap = fbdCanvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  fbdCanvas.width = rect.width * dpr;
+  fbdCanvas.height = rect.height * dpr;
+  fbdCanvas.style.width = rect.width + 'px';
+  fbdCanvas.style.height = rect.height + 'px';
+  fbdCtx.setTransform(1, 0, 0, 1, 0, 0);
+  fbdCtx.scale(dpr, dpr);
+  drawFbd();
+}
+
+function drawFbd() {
+  if (!state.beam) return;
+  const w = fbdCanvas.clientWidth, h = fbdCanvas.clientHeight;
+  fbdCtx.clearRect(0, 0, w, h);
+
+  // Schaal balk naar fbd canvas
+  const fbdY = h * 0.5;
+  const margin = 60;
+  const span = w - 2 * margin;
+  const beamLen = state.beam.x2 - state.beam.x1;
+  const scale = span / beamLen;
+
+  const sx = x => margin + (x - state.beam.x1) * scale;
+
+  // Balk
+  fbdCtx.strokeStyle = '#1a1854';
+  fbdCtx.lineWidth = 5;
+  fbdCtx.lineCap = 'round';
+  fbdCtx.beginPath();
+  fbdCtx.moveTo(sx(state.beam.x1), fbdY);
+  fbdCtx.lineTo(sx(state.beam.x2), fbdY);
+  fbdCtx.stroke();
+
+  // Toon belastingen in oranje (zoals getekend, geprojecteerd)
+  state.loads.forEach(l => {
+    if (l.type === 'point') {
+      const x = sx(l.x);
+      drawArrow(fbdCtx, x, fbdY - 60, x, fbdY - 6, '#d97645', 2.5);
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.F + ' kN', x + 6, fbdY - 36);
+    } else if (l.type === 'angle') {
+      const x = sx(l.x);
+      const aRad = l.angle * Math.PI / 180;
+      const len = 60;
+      const dirSign = l.dir === 'right' ? 1 : -1;
+      const startX = x - dirSign * len * Math.cos(aRad);
+      const startY = fbdY - 6 - len * Math.sin(aRad);
+      drawArrow(fbdCtx, startX, startY, x - dirSign * 6, fbdY - 6, '#d97645', 2.5);
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.F + ' kN', startX, startY - 4);
+      fbdCtx.font = '500 10px Manrope';
+      fbdCtx.fillStyle = '#b8862f';
+      fbdCtx.fillText(l.angle + '°', startX + 4, startY + 10);
+    } else if (l.type === 'dist') {
+      const x1 = sx(l.x), x2 = sx(l.x2);
+      const top = fbdY - 30;
+      fbdCtx.fillStyle = 'rgba(217,118,69,0.12)';
+      fbdCtx.fillRect(x1, top, x2 - x1, 30);
+      fbdCtx.strokeStyle = '#d97645';
+      fbdCtx.lineWidth = 1.5;
+      fbdCtx.beginPath();
+      fbdCtx.moveTo(x1, top);
+      fbdCtx.lineTo(x2, top);
+      fbdCtx.stroke();
+      for (let xi = x1 + 6; xi < x2; xi += 14) {
+        drawArrow(fbdCtx, xi, top + 2, xi, fbdY - 4, '#d97645', 1);
+      }
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.q + ' kN/m', x1 + 4, top - 4);
+    }
+  });
+
+  // Reactiekrachten op steunpunten — gebaseerd op assumptions
+  state.supports.forEach((s, i) => {
+    const x = sx(s.x);
+    const label = String.fromCharCode(65 + i);
+    const assumed = state.reactionAssumptions[i] || { H: s.type === 'pin', V: true };
+
+    // V-reactie (omhoog)
+    if (assumed.V) {
+      drawArrow(fbdCtx, x, fbdY + 50, x, fbdY + 6, '#2E2B8F', 2.5);
+      fbdCtx.fillStyle = '#2E2B8F';
+      fbdCtx.font = 'bold 12px Manrope';
+      fbdCtx.fillText('V_' + label, x + 6, fbdY + 36);
+    }
+    // H-reactie (naar rechts)
+    if (assumed.H) {
+      drawArrow(fbdCtx, x - 50, fbdY + 18, x - 6, fbdY + 18, '#2E2B8F', 2.5);
+      fbdCtx.fillStyle = '#2E2B8F';
+      fbdCtx.font = 'bold 12px Manrope';
+      fbdCtx.fillText('H_' + label, x - 50, fbdY + 10);
+    }
+    // Steunpuntsymbool zwakker getoond
+    fbdCtx.strokeStyle = 'rgba(122,120,160,0.4)';
+    fbdCtx.lineWidth = 1;
+    fbdCtx.beginPath();
+    fbdCtx.arc(x, fbdY, 8, 0, 2*Math.PI);
+    fbdCtx.stroke();
+    fbdCtx.fillStyle = '#1a1854';
+    fbdCtx.font = 'bold 13px Manrope';
+    fbdCtx.fillText(label, x - 4, fbdY - 12);
+  });
+}
+
+function buildReactionList() {
+  const wrap = document.getElementById('reactionList');
+  wrap.innerHTML = '';
+  state.supports.forEach((s, i) => {
+    const label = String.fromCharCode(65 + i);
+    const id = 'rc-' + i;
+    // Default: pin = beide, roller = alleen V
+    if (state.reactionAssumptions[i] === undefined) {
+      state.reactionAssumptions[i] = {
+        H: s.type === 'pin',
+        V: true
+      };
+    }
+    const a = state.reactionAssumptions[i];
+    wrap.insertAdjacentHTML('beforeend', `
+      <div class="form-row" style="grid-template-columns: 1fr;">
+        <div class="label" style="margin-bottom: 6px;">
+          <span class="symbol">${label}</span>
+          <span>${s.type === 'pin' ? 'Scharnier' : 'Rol'}</span>
+        </div>
+        <div style="display: flex; gap: 14px; font-size: 13px;">
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" data-sid="${i}" data-axis="H" ${a.H ? 'checked' : ''}>
+            <span>H<sub>${label}</sub> (horizontaal)</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" data-sid="${i}" data-axis="V" ${a.V ? 'checked' : ''}>
+            <span>V<sub>${label}</sub> (verticaal)</span>
+          </label>
+        </div>
+      </div>`);
+  });
+
+  wrap.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const sid = parseInt(cb.dataset.sid);
+      const axis = cb.dataset.axis;
+      state.reactionAssumptions[sid][axis] = cb.checked;
+      drawFbd();
+    });
+  });
+}
+
+/* ============================================================
+   PHYSICAL VALUES — converteer canvas → meters
+   ============================================================ */
+
+function physicalLoads() {
+  // Return list of physical loads with positions in meters
+  // and decomposed components.
+  if (!state.beam) return [];
+  const L = state.spans.L;
+  const beamPxLen = state.beam.x2 - state.beam.x1;
+  const xToM = px => ((px - state.beam.x1) / beamPxLen) * L;
+
+  const out = [];
+  state.loads.forEach(l => {
+    if (l.type === 'point') {
+      out.push({ kind: 'point', x: xToM(l.x), Fx: 0, Fy: -l.F, F: l.F, label: `F=${l.F} kN ↓` });
+    } else if (l.type === 'angle') {
+      const aRad = l.angle * Math.PI / 180;
+      const dirSign = l.dir === 'right' ? 1 : -1;
+      // Kracht wijst van de bovenkant schuin naar de balk, dus naar onder-rechts (of onder-links).
+      // Fx = +dirSign * F * cos(α)  (horizontale component in richting van de pijl)
+      // Fy = -F * sin(α)            (kracht duwt naar beneden → negatief in +y convention)
+      const Fx = dirSign * l.F * Math.cos(aRad);
+      const Fy = -l.F * Math.sin(aRad);
+      out.push({ kind: 'angle', x: xToM(l.x), Fx: Fx, Fy: Fy, F: l.F, angle: l.angle, dir: l.dir });
+    } else if (l.type === 'dist') {
+      const x1 = xToM(l.x), x2 = xToM(l.x2);
+      const len = x2 - x1;
+      const total = (l.q || 5) * len;
+      const xCentr = (x1 + x2) / 2;
+      out.push({ kind: 'dist', x1: x1, x2: x2, xCentr: xCentr, q: l.q || 5, len: len, totalF: total, Fx: 0, Fy: -total });
+    }
+  });
+  return out;
+}
+
+function supportsInM() {
+  if (!state.beam) return [];
+  const L = state.spans.L;
+  const beamPxLen = state.beam.x2 - state.beam.x1;
+  return state.supports.map((s, i) => ({
+    type: s.type,
+    x: ((s.x - state.beam.x1) / beamPxLen) * L,
+    label: String.fromCharCode(65 + i),
+    idx: i
+  }));
+}
+
+/* ============================================================
+   STEP 4 — EQUATION BUILDER (informational)
+   ============================================================ */
+
+// Helper: bouw een vergelijking op als {sign: '+'|'-', text: '...'} items
+// en render hem netjes zonder dubbele + / -.
+function renderEq(terms) {
+  if (!terms.length) return '';
+  let out = '';
+  terms.forEach((t, i) => {
+    if (i === 0) {
+      out += (t.sign === '-' ? '−' + (t.text.startsWith(' ') ? '' : ' ') : '') + t.text;
+    } else {
+      out += ' ' + (t.sign === '-' ? '−' : '+') + ' ' + t.text;
+    }
+  });
+  return out;
+}
+
+function buildEquationPreview() {
+  const sups = supportsInM();
+  const loads = physicalLoads();
+
+  // ΣFx: H-reacties (positief) + Fx-componenten van lasten
+  const fxTerms = [];
+  sups.forEach((s, i) => {
+    if (state.reactionAssumptions[i] && state.reactionAssumptions[i].H) {
+      fxTerms.push({ sign: '+', text: `H<sub>${s.label}</sub>` });
+    }
+  });
+  loads.forEach(l => {
+    if (l.kind === 'angle' && Math.abs(l.Fx) > 0.001) {
+      fxTerms.push({
+        sign: l.Fx > 0 ? '+' : '-',
+        text: `${Math.abs(l.Fx).toFixed(2)}`
+      });
+    }
+  });
+  document.getElementById('eqFxBuild').innerHTML =
+    fxTerms.length ? renderEq(fxTerms) + ' = 0' :
+    '<em>(geen horizontale krachten in jouw schets)</em>';
+
+  // ΣFy: V-reacties (+) + verticale lasten (-)
+  const fyTerms = [];
+  sups.forEach((s, i) => {
+    if (state.reactionAssumptions[i] && state.reactionAssumptions[i].V) {
+      fyTerms.push({ sign: '+', text: `V<sub>${s.label}</sub>` });
+    }
+  });
+  loads.forEach(l => {
+    if (l.kind === 'point') fyTerms.push({ sign: '-', text: `${l.F}` });
+    else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) {
+      fyTerms.push({ sign: '-', text: `${Math.abs(l.Fy).toFixed(2)}` });
+    } else if (l.kind === 'dist') {
+      fyTerms.push({ sign: '-', text: `${l.totalF.toFixed(2)}` });
+    }
+  });
+  document.getElementById('eqFyBuild').innerHTML =
+    fyTerms.length ? renderEq(fyTerms) + ' = 0' :
+    '<em>(geen verticale krachten)</em>';
+
+  // ΣM om A (eerste support) — moment van Vy en lasten
+  if (sups.length) {
+    const A = sups[0];
+    const mTerms = [];
+    sups.forEach((s, i) => {
+      if (i === 0) return;
+      if (state.reactionAssumptions[i] && state.reactionAssumptions[i].V) {
+        const arm = (s.x - A.x).toFixed(2);
+        mTerms.push({ sign: '+', text: `V<sub>${s.label}</sub>·${arm}` });
+      }
+    });
+    loads.forEach(l => {
+      if (l.kind === 'point') {
+        const arm = (l.x - A.x).toFixed(2);
+        mTerms.push({ sign: '-', text: `${l.F}·${arm}` });
+      } else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) {
+        const arm = (l.x - A.x).toFixed(2);
+        mTerms.push({ sign: '-', text: `${Math.abs(l.Fy).toFixed(2)}·${arm}` });
+      } else if (l.kind === 'dist') {
+        const arm = (l.xCentr - A.x).toFixed(2);
+        mTerms.push({ sign: '-', text: `${l.totalF.toFixed(2)}·${arm}` });
+      }
+    });
+    document.getElementById('eqMBuild').innerHTML =
+      (mTerms.length ? renderEq(mTerms) : '<em>(niets om moment van te nemen)</em>') + ' = 0';
+  }
+}
+
+function buildGivenList() {
+  const wrap = document.getElementById('givenValues');
+  if (!state.beam) { wrap.innerHTML = ''; return; }
+  let html = `<div class="form-row"><div class="label"><span class="symbol">L</span><span>Lengte balk</span></div>
+    <div class="input-with-unit"><input type="number" id="lengthInput" value="${state.spans.L}" step="0.5" min="1"><span class="unit">m</span></div></div>`;
+
+  state.loads.forEach((l, i) => {
+    if (l.type === 'point') {
+      html += `<div class="form-row"><div class="label"><span class="symbol">F${i+1}</span><span>Puntlast</span></div>
+        <div class="input-with-unit"><input type="number" data-load="${i}" data-prop="F" value="${l.F}" step="0.5"><span class="unit">kN</span></div></div>`;
+    } else if (l.type === 'angle') {
+      html += `<div class="form-row"><div class="label"><span class="symbol">F${i+1}</span><span>Schuine kracht</span></div>
+        <div class="input-with-unit"><input type="number" data-load="${i}" data-prop="F" value="${l.F}" step="0.5"><span class="unit">kN</span></div></div>`;
+      html += `<div class="form-row"><div class="label"><span class="symbol">α${i+1}</span><span>Hoek</span></div>
+        <div class="input-with-unit"><input type="number" data-load="${i}" data-prop="angle" value="${l.angle}" step="1"><span class="unit">°</span></div></div>`;
+    } else if (l.type === 'dist') {
+      html += `<div class="form-row"><div class="label"><span class="symbol">q${i+1}</span><span>Verdeelde last</span></div>
+        <div class="input-with-unit"><input type="number" data-load="${i}" data-prop="q" value="${l.q || 5}" step="0.5"><span class="unit">kN/m</span></div></div>`;
+    }
+  });
+  wrap.innerHTML = html;
+
+  document.getElementById('lengthInput').addEventListener('change', e => {
+    state.spans.L = parseFloat(e.target.value) || 6;
+    redraw();
+    buildEquationPreview();
+  });
+  wrap.querySelectorAll('input[data-load]').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const idx = parseInt(e.target.dataset.load);
+      const prop = e.target.dataset.prop;
+      state.loads[idx][prop] = parseFloat(e.target.value);
+      redraw();
+      buildEquationPreview();
+    });
+  });
+}
+
+/* ============================================================
+   STEP 5 — SOLVER + PREDICTIONS + COMPARE
+   ============================================================ */
+
+function solve() {
+  // Returns { reactions: {H_A, V_A, V_B, ...}, steps: [...], check: {...} }
+  const sups = supportsInM();
+  const loads = physicalLoads();
+  if (sups.length < 2) return null;
+
+  const A = sups[0];
+  const B = sups[1];
+
+  // Som van Fy van belastingen (negatief = omlaag)
+  const sumFyLoads = loads.reduce((s, l) => s + l.Fy, 0);  // typisch negatief
+  // Som van Fx van belastingen
+  const sumFxLoads = loads.reduce((s, l) => s + l.Fx, 0);
+  // Som moment van belastingen om A (M_load) — moment positief tegen klok
+  // Een verticale kracht F (negatief, omlaag) op afstand d rechts van A geeft M = F * d (klok = positief? laten we conventie definiëren)
+  // We kiezen: moment positief tegen-de-klok (counterclockwise). Een kracht omlaag op +x van A geeft moment met de klok → negatief.
+  // Dus M_A van Fy: M = Fy * d  (waar Fy negatief is voor omlaag, d positief voor rechts van A → M negatief → klokwijs)
+  let M_loads = 0;
+  loads.forEach(l => {
+    if (l.kind === 'dist') {
+      M_loads += l.Fy * (l.xCentr - A.x);
+    } else {
+      M_loads += l.Fy * (l.x - A.x);
+      // Horizontale component op as: arm is verschil in y van aspunt. We nemen aan: krachten grijpen aan op de balk-as → geen moment van horizontale comp.
+    }
+  });
+
+  // ΣM_A = 0 → V_B * (xB - xA) + M_loads = 0
+  // V_B = -M_loads / (xB - xA)
+  const Lspan = B.x - A.x;
+  const V_B = -M_loads / Lspan;
+
+  // ΣFy = 0 → V_A + V_B + sumFyLoads = 0 → V_A = -sumFyLoads - V_B
+  const V_A = -sumFyLoads - V_B;
+
+  // ΣFx = 0 → H_A + sumFxLoads = 0 → H_A = -sumFxLoads  (alleen A is pin)
+  // Als B ook pin heeft H, is het onbepaald — laten we de meest gangbare aanname doen:
+  //   bij 2 pins: verdeel niet — we nemen H_A enkel als A pin is.
+  const H_A = (A.type === 'pin') ? -sumFxLoads : 0;
+  const H_B = (B.type === 'pin' && A.type !== 'pin') ? -sumFxLoads : 0;
+
+  const reactions = {};
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].H) reactions['H_A'] = H_A;
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].V) reactions['V_A'] = V_A;
+  if (state.reactionAssumptions[1] && state.reactionAssumptions[1].H) reactions['H_B'] = H_B;
+  if (state.reactionAssumptions[1] && state.reactionAssumptions[1].V) reactions['V_B'] = V_B;
+
+  // Stap-voor-stap uitwerking
+  const steps = buildSolutionSteps(sups, loads, A, B, V_B, V_A, H_A, sumFxLoads, sumFyLoads, M_loads, Lspan);
+
+  // Verificatie
+  const check = {
+    sumFx: sumFxLoads + (reactions.H_A || 0) + (reactions.H_B || 0),
+    sumFy: sumFyLoads + V_A + V_B,
+    sumM_A: M_loads + V_B * Lspan
+  };
+
+  return { reactions, steps, check, internals: { V_A, V_B, H_A, sumFxLoads, sumFyLoads, M_loads, Lspan, A, B } };
+}
+
+function fmt(n, dec=2) {
+  if (Math.abs(n) < 0.005) return '0.00';
+  return n.toFixed(dec);
+}
+function signFmt(n) {
+  return (n >= 0 ? '+ ' : '− ') + Math.abs(n).toFixed(2);
+}
+
+function buildSolutionSteps(sups, loads, A, B, V_B, V_A, H_A, sumFx, sumFy, M_loads, Lspan) {
+  const steps = [];
+  const aLbl = A.label, bLbl = B.label;
+
+  // 1. Ontbinden van schuine krachten (alleen als ze er zijn)
+  const angleLoads = loads.filter(l => l.kind === 'angle');
+  if (angleLoads.length) {
+    let body = 'Schuine krachten splitsen we eerst op in een horizontale (cos) en verticale (sin) component:<br>';
+    angleLoads.forEach(l => {
+      body += `<div class="formula" style="margin: 6px 0;">
+        F = ${l.F} kN, α = ${l.angle}°<br>
+        F<sub>x</sub> = ${l.F} · cos(${l.angle}°) = <span class="res">${fmt(Math.abs(l.Fx))} kN</span> ${l.Fx >= 0 ? '→' : '←'}<br>
+        F<sub>y</sub> = ${l.F} · sin(${l.angle}°) = <span class="res">${fmt(Math.abs(l.Fy))} kN</span> ↓
+      </div>`;
+    });
+    steps.push({ title: 'Schuine krachten ontbinden', body });
+  }
+
+  // 2. ΣFx = 0
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].H) {
+    let body = `Alle horizontale krachten moeten tegen elkaar wegvallen. We kijken naar wat in de schets horizontaal werkt:`;
+    let eq = `H<sub>${aLbl}</sub>`;
+    loads.forEach(l => {
+      if (l.kind === 'angle' && Math.abs(l.Fx) > 0.001) {
+        eq += ' ' + signFmt(l.Fx);
+      }
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣF<sub>x</sub> = 0:<br>${eq}<br><span class="res">H<sub>${aLbl}</sub> = ${fmt(H_A)} kN</span><div class="note">${H_A >= 0 ? 'Positief → wijst naar rechts, zoals we aannamen.' : 'Negatief → wijst eigenlijk naar links (tegenovergesteld aan aanname).'}</div></div>`;
+    steps.push({ title: 'ΣF_x = 0 → H_A oplossen', body });
+  }
+
+  // 3. ΣM_A = 0 → V_B
+  {
+    let body = `We nemen het moment om A. Het scharnier H<sub>${aLbl}</sub> en V<sub>${aLbl}</sub> hebben arm 0 — die vallen weg. Zo houden we maar één onbekende over: V<sub>${bLbl}</sub>.`;
+    let eq = `V<sub>${bLbl}</sub> · ${fmt(Lspan)}`;
+    loads.forEach(l => {
+      if (l.kind === 'dist') {
+        const arm = l.xCentr - A.x;
+        const moment = l.Fy * arm;
+        eq += ' ' + signFmt(moment);
+      } else if (l.kind === 'point') {
+        const arm = l.x - A.x;
+        const moment = l.Fy * arm;
+        eq += ' ' + signFmt(moment);
+      } else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) {
+        const arm = l.x - A.x;
+        const moment = l.Fy * arm;
+        eq += ' ' + signFmt(moment);
+      }
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣM<sub>${aLbl}</sub> = 0   <em>(+ tegen de klok)</em><br>${eq}<br>V<sub>${bLbl}</sub> = ${fmt(-M_loads)} / ${fmt(Lspan)} = <span class="res">${fmt(V_B)} kN</span><div class="note">${V_B >= 0 ? 'Positief → wijst omhoog, zoals we aannamen.' : 'Negatief → wijst in werkelijkheid naar beneden.'}</div></div>`;
+    steps.push({ title: `ΣM_${aLbl} = 0  →  V_${bLbl} oplossen`, body });
+  }
+
+  // 4. ΣFy = 0 → V_A
+  {
+    let body = `Nu V<sub>${bLbl}</sub> bekend is, lossen we V<sub>${aLbl}</sub> op met het verticale evenwicht.`;
+    let eq = `V<sub>${aLbl}</sub> + V<sub>${bLbl}</sub>`;
+    loads.forEach(l => {
+      if (l.kind === 'point') eq += ' − ' + l.F;
+      else if (l.kind === 'dist') eq += ' − ' + fmt(l.totalF);
+      else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) eq += ' − ' + fmt(Math.abs(l.Fy));
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣF<sub>y</sub> = 0:<br>${eq}<br>V<sub>${aLbl}</sub> = ${fmt(-sumFy - V_B)} = <span class="res">${fmt(V_A)} kN</span><div class="note">${V_A >= 0 ? 'Positief → wijst omhoog.' : 'Negatief → wijst naar beneden.'}</div></div>`;
+    steps.push({ title: `ΣF_y = 0  →  V_${aLbl} oplossen`, body });
+  }
+
+  // 5. Controle
+  {
+    const cFx = sumFx + (H_A);
+    const cFy = sumFy + V_A + V_B;
+    const cM = M_loads + V_B * Lspan;
+    let body = `Goeie gewoonte: altijd controleren of alle drie de evenwichten kloppen. Als er ergens een fout zit, vind je hem hier.`;
+    body += `<div class="formula">ΣF<sub>x</sub> = ${fmt(cFx)} kN ${Math.abs(cFx) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}<br>
+      ΣF<sub>y</sub> = ${fmt(cFy)} kN ${Math.abs(cFy) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}<br>
+      ΣM<sub>${aLbl}</sub> = ${fmt(cM)} kNm ${Math.abs(cM) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}</div>`;
+    steps.push({ title: 'Controle — alle evenwichten = 0?', body });
+  }
+
+  return steps;
+}
+
+function buildPredictionList() {
+  const wrap = document.getElementById('predictList');
+  wrap.innerHTML = '';
+  const sups = supportsInM();
+  sups.forEach((s, i) => {
+    const ass = state.reactionAssumptions[i] || {};
+    if (ass.H) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="predict-card">
+          <div class="pq">H<sub>${s.label}</sub> · horizontale reactie bij ${s.type === 'pin' ? 'scharnier' : 'rol'} ${s.label}
+            <small>+ = naar rechts, − = naar links</small></div>
+          <div class="pin"><input type="number" data-pred="H_${s.label}" placeholder="kN" step="0.1"><span class="unit">kN</span></div>
+        </div>`);
+    }
+    if (ass.V) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="predict-card">
+          <div class="pq">V<sub>${s.label}</sub> · verticale reactie bij ${s.type === 'pin' ? 'scharnier' : 'rol'} ${s.label}
+            <small>+ = omhoog, − = omlaag</small></div>
+          <div class="pin"><input type="number" data-pred="V_${s.label}" placeholder="kN" step="0.1"><span class="unit">kN</span></div>
+        </div>`);
+    }
+  });
+}
+
+document.getElementById('compareBtn').addEventListener('click', () => {
+  state.predictions = {};
+  document.querySelectorAll('input[data-pred]').forEach(inp => {
+    const k = inp.dataset.pred;
+    const v = parseFloat(inp.value);
+    if (!isNaN(v)) state.predictions[k] = v;
+  });
+
+  const result = solve();
+  if (!result) return flashHint('Niet genoeg input om te rekenen');
+  state.results = result;
+
+  // Render compare table
+  const rows = [];
+  let correctCount = 0;
+  let total = 0;
+  Object.keys(result.reactions).forEach(k => {
+    total++;
+    const real = result.reactions[k];
+    const user = state.predictions[k];
+    let verdict, cls;
+    if (user === undefined) {
+      verdict = '—'; cls = '';
+    } else {
+      const diff = Math.abs(real - user);
+      // tolerantie: 0.5 kN OF 5% van waarde, whichever larger
+      const tol = Math.max(0.5, Math.abs(real) * 0.05);
+      if (diff <= tol) { verdict = '✓'; cls = 'correct'; correctCount++; }
+      else { verdict = '✕'; cls = 'wrong'; }
+    }
+    const niceK = k.replace('_', '<sub>').replace(/$/, '</sub>');
+    rows.push(`<div class="compare-row ${cls}">
+      <div class="quantity">${niceK}<small>${k.startsWith('V') ? 'verticale reactie' : k.startsWith('M') ? 'reactiemoment' : 'horizontale reactie'}</small></div>
+      <div class="yours">${user !== undefined ? fmt(user) : '—'}</div>
+      <div class="real">${fmt(real)}</div>
+      <div class="verdict">${verdict}</div>
+    </div>`);
+  });
+  document.getElementById('compareRows').innerHTML = rows.join('');
+
+  // Badge
+  const badge = document.getElementById('resultBadge');
+  if (correctCount === total) {
+    badge.textContent = 'Alles klopt!';
+    badge.style.background = 'var(--summa-success-soft)';
+    badge.style.borderColor = 'var(--summa-success)';
+    badge.style.color = 'var(--summa-success)';
+  } else if (correctCount === 0) {
+    badge.textContent = 'Nog niet';
+    badge.style.background = 'var(--summa-error-soft)';
+    badge.style.borderColor = 'var(--summa-error)';
+    badge.style.color = 'var(--summa-error)';
+  } else {
+    badge.textContent = correctCount + '/' + total + ' goed';
+    badge.style.background = 'var(--summa-warn-soft)';
+    badge.style.borderColor = 'var(--summa-warn)';
+    badge.style.color = 'var(--summa-warn)';
+  }
+
+  // Stap-voor-stap
+  const ss = document.getElementById('stepSolution');
+  ss.innerHTML = result.steps.map(s => `
+    <div class="ss">
+      <div class="title">${s.title}</div>
+      <div class="body">${s.body}</div>
+    </div>`).join('');
+
+  // Evenwichtscontrole
+  const ec = document.getElementById('equilibriumCheck');
+  const c = result.check;
+  ec.innerHTML = `
+    <div class="formula">ΣF<sub>x</sub> = ${fmt(c.sumFx)} kN ${Math.abs(c.sumFx) < 0.01 ? '<span class="res">✓ klopt</span>' : '<span style="color: var(--summa-error);">✕ klopt niet</span>'}</div>
+    <div class="formula">ΣF<sub>y</sub> = ${fmt(c.sumFy)} kN ${Math.abs(c.sumFy) < 0.01 ? '<span class="res">✓ klopt</span>' : '<span style="color: var(--summa-error);">✕ klopt niet</span>'}</div>
+    <div class="formula">ΣM<sub>A</sub> = ${fmt(c.sumM_A)} kNm ${Math.abs(c.sumM_A) < 0.01 ? '<span class="res">✓ klopt</span>' : '<span style="color: var(--summa-error);">✕ klopt niet</span>'}</div>`;
+
+  document.getElementById('resultsPanel').style.display = 'block';
+});
+
+/* ============================================================
+   STEP NAVIGATION
+   ============================================================ */
+
+function goStep(n) {
+  if (n === state.step) return;
+  // valid?
+  if (n === 3) {
+    const hasFixed = state.supports.some(s => s.type === 'fixed');
+    const minSups = hasFixed ? 1 : 2;
+    if (!state.beam || state.supports.length < minSups || state.loads.length < 1)
+      return flashHint(hasFixed ? 'Teken eerst een balk + inklemming + 1 last' : 'Teken eerst balk + 2 steunpunten + 1 last');
+  }
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('step' + i).style.display = (i === n) ? '' : 'none';
+  }
+  document.querySelectorAll('.step').forEach(el => {
+    const s = parseInt(el.dataset.step);
+    el.classList.toggle('active', s === n);
+    el.classList.toggle('done', s < n);
+  });
+  state.step = n;
+  // Hooks per stap
+  if (n === 1) setTimeout(resizeKclCanvas, 30);
+  if (n === 2) setTimeout(resizeCanvas, 30);
+  if (n === 3) {
+    setTimeout(() => { resizeFbd(); drawFbd(); }, 30);
+    buildReactionList();
+  }
+  if (n === 4) { buildGivenList(); buildEquationPreview(); }
+  if (n === 5) { buildPredictionList(); document.getElementById('resultsPanel').style.display = 'none'; }
+}
+
+document.querySelectorAll('.step').forEach(el => {
+  el.addEventListener('click', () => goStep(parseInt(el.dataset.step)));
+});
+
+document.getElementById('toStep2Btn').addEventListener('click', () => goStep(2));
+document.getElementById('toStep3Btn').addEventListener('click', () => goStep(3));
+document.getElementById('toStep4Btn').addEventListener('click', () => goStep(4));
+document.getElementById('toStep5Btn').addEventListener('click', () => goStep(5));
+document.getElementById('backTo1Btn').addEventListener('click', () => goStep(1));
+document.getElementById('backTo2Btn').addEventListener('click', () => goStep(2));
+document.getElementById('backTo3Btn').addEventListener('click', () => goStep(3));
+document.getElementById('backTo4Btn').addEventListener('click', () => goStep(4));
+document.getElementById('restartBtn').addEventListener('click', () => {
+  state.beam = null; state.supports = []; state.loads = [];
+  state.reactionAssumptions = {}; state.predictions = {}; state.results = null;
+  redraw(); updateDetected();
+  goStep(1);
+});
+
+document.querySelectorAll('#levelPill button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#levelPill button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.level = b.dataset.level;
+  });
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+
+function flashHint(msg) {
+  const b = document.getElementById('hintBubble');
+  b.textContent = msg;
+  b.classList.add('show');
+  clearTimeout(b._t);
+  b._t = setTimeout(() => b.classList.remove('show'), 2200);
+}
+
+window.addEventListener('resize', () => {
+  if (state.step === 1) resizeKclCanvas();
+  if (state.step === 2) resizeCanvas();
+  if (state.step === 3) resizeFbd();
+  resizeResCanvas();
+  resizeFreeCanvas();
+});
+
+setTimeout(() => {
+  resizeKclCanvas();
+  resizeCanvas();
+}, 50);
+
+updateDetected();
+
+/* ============================================================
+   ===========  UITBREIDINGEN v0.2  ===========================
+   ============================================================ */
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+
+state.activeTab = 'reactions';
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    const id = t.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const map = { 'resultant': 'tabResultant', 'reactions': 'tabReactions', 'free': 'tabFree' };
+    document.getElementById(map[id]).classList.add('active');
+    state.activeTab = id;
+    // Resize relevante canvassen
+    setTimeout(() => {
+      if (id === 'resultant') resizeResCanvas();
+      if (id === 'free') resizeFreeCanvas();
+      if (id === 'reactions') {
+        if (state.step === 1) resizeKclCanvas();
+        if (state.step === 2) resizeCanvas();
+        if (state.step === 3) resizeFbd();
+      }
+    }, 30);
+  });
+});
+
+/* ============================================================
+   CONSTRUCTION-TYPE PICKER (Stap 2)
+   ============================================================ */
+
+state.constrType = 'beam';
+
+document.querySelectorAll('#constrPicker .constr-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#constrPicker .constr-card').forEach(x => x.classList.remove('selected'));
+    c.classList.add('selected');
+    state.constrType = c.dataset.constr;
+    // Wissen en voorbeeld op basis van type
+    pushHistory();
+    state.beam = null; state.supports = []; state.loads = [];
+    setupConstr(state.constrType);
+    redraw();
+    updateDetected();
+  });
+});
+
+function setupConstr(type) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (type === 'beam') {
+    state.beam = { x1: w*0.1, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+    state.supports = [
+      { type: 'pin', x: w*0.15, y: h*0.5 },
+      { type: 'roller', x: w*0.85, y: h*0.5 }
+    ];
+    state.spans.L = 6;
+  } else if (type === 'cantilever') {
+    state.beam = { x1: w*0.18, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+    state.supports = [
+      { type: 'fixed', x: w*0.18, y: h*0.5 }
+    ];
+    state.spans.L = 4;
+  } else if (type === 'overhang') {
+    state.beam = { x1: w*0.08, y1: h*0.5, x2: w*0.92, y2: h*0.5 };
+    state.supports = [
+      { type: 'pin', x: w*0.18, y: h*0.5 },
+      { type: 'roller', x: w*0.65, y: h*0.5 }
+    ];
+    state.spans.L = 8;
+  } else if (type === 'frame') {
+    // Portaal: verticale staander links + horizontale ligger boven
+    // We modelleren dit vereenvoudigd: één balk-as die L-vormig is.
+    // Voor MVP: alleen horizontale ligger als balk, met links een inklemming en horizontale belasting mogelijk.
+    state.beam = { x1: w*0.2, y1: h*0.35, x2: w*0.85, y2: h*0.35 };
+    state.supports = [
+      { type: 'fixed', x: w*0.2, y: h*0.35 }
+    ];
+    state.spans.L = 5;
+    state.isFrame = true;
+  } else {
+    state.isFrame = false;
+  }
+  state.isFrame = (type === 'frame');
+}
+
+/* ============================================================
+   INKLEMMING — drawing
+   ============================================================ */
+
+// We breiden placeSymbol uit zodat ook 'fixed' werkt.
+// In de bestaande placeSymbol stond ['pin','roller'].includes(state.tool).
+// Patch via monkey-patch:
+
+const _origPlaceSymbol = placeSymbol;
+placeSymbol = function(p) {
+  if (!state.beam) return;
+  const beamY = state.beam.y1;
+  const beamX = Math.max(state.beam.x1, Math.min(state.beam.x2, p.x));
+  if (Math.abs(p.y - beamY) > 40) return flashHint('Klik dichter bij de balk');
+  pushHistory();
+  if (state.tool === 'fixed') {
+    // Inklemming: meestal op het einde van de balk, snap naar uiteinde indien dicht
+    let snapX = beamX;
+    if (Math.abs(beamX - state.beam.x1) < 30) snapX = state.beam.x1;
+    else if (Math.abs(beamX - state.beam.x2) < 30) snapX = state.beam.x2;
+    state.supports.push({ type: 'fixed', x: snapX, y: beamY });
+    state.supports.sort((a, b) => a.x - b.x);
+    redraw();
+    updateDetected();
+    return;
+  }
+  _origPlaceSymbol(p);
+};
+
+// Patch drawSupport om fixed te tekenen
+const _origDrawSupport = drawSupport;
+drawSupport = function(s) {
+  if (s.type === 'fixed') {
+    ctx.strokeStyle = '#2E2B8F';
+    ctx.fillStyle = '#2E2B8F';
+    ctx.lineWidth = 2.5;
+    // Inklemming: dikke verticale lijn met hatching, links of rechts van het aspunt
+    // Bepaal welke kant: dichtst bij beam-uiteinde
+    const atLeft = Math.abs(s.x - state.beam.x1) < Math.abs(s.x - state.beam.x2);
+    const wallX = s.x;
+    const wallSign = atLeft ? -1 : 1;
+    // Dikke verticale lijn
+    ctx.beginPath();
+    ctx.moveTo(wallX, s.y - 22);
+    ctx.lineTo(wallX, s.y + 22);
+    ctx.stroke();
+    // Hatching naar buiten
+    ctx.lineWidth = 1;
+    for (let dy = -22; dy <= 22; dy += 6) {
+      ctx.beginPath();
+      ctx.moveTo(wallX, s.y + dy);
+      ctx.lineTo(wallX + wallSign * 8, s.y + dy + 5);
+      ctx.stroke();
+    }
+    // Label A/B/etc.
+    const idx = state.supports.indexOf(s);
+    const label = String.fromCharCode(65 + idx);
+    ctx.fillStyle = '#2E2B8F';
+    ctx.font = 'bold 12px Manrope';
+    ctx.fillText(label, wallX + wallSign * 14, s.y - 26);
+    return;
+  }
+  _origDrawSupport(s);
+};
+
+// FBD voor inklemming
+const _origDrawFbd = drawFbd;
+drawFbd = function() {
+  if (!state.beam) return;
+  const w = fbdCanvas.clientWidth, h = fbdCanvas.clientHeight;
+  fbdCtx.clearRect(0, 0, w, h);
+
+  const fbdY = h * 0.5;
+  const margin = 70;
+  const span = w - 2 * margin;
+  const beamLen = state.beam.x2 - state.beam.x1;
+  const scale = span / beamLen;
+  const sx = x => margin + (x - state.beam.x1) * scale;
+
+  // Balk
+  fbdCtx.strokeStyle = '#1a1854';
+  fbdCtx.lineWidth = 5;
+  fbdCtx.lineCap = 'round';
+  fbdCtx.beginPath();
+  fbdCtx.moveTo(sx(state.beam.x1), fbdY);
+  fbdCtx.lineTo(sx(state.beam.x2), fbdY);
+  fbdCtx.stroke();
+
+  // Belastingen oranje
+  state.loads.forEach(l => {
+    if (l.type === 'point') {
+      const x = sx(l.x);
+      drawArrow(fbdCtx, x, fbdY - 60, x, fbdY - 6, '#d97645', 2.5);
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.F + ' kN', x + 6, fbdY - 36);
+    } else if (l.type === 'angle') {
+      const x = sx(l.x);
+      const aRad = l.angle * Math.PI / 180;
+      const len = 60;
+      const dirSign = l.dir === 'right' ? 1 : -1;
+      const startX = x - dirSign * len * Math.cos(aRad);
+      const startY = fbdY - 6 - len * Math.sin(aRad);
+      drawArrow(fbdCtx, startX, startY, x - dirSign * 6, fbdY - 6, '#d97645', 2.5);
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.F + ' kN', startX, startY - 4);
+      fbdCtx.font = '500 10px Manrope';
+      fbdCtx.fillStyle = '#b8862f';
+      fbdCtx.fillText(l.angle + '°', startX + 4, startY + 10);
+    } else if (l.type === 'dist') {
+      const x1 = sx(l.x), x2 = sx(l.x2);
+      const top = fbdY - 30;
+      fbdCtx.fillStyle = 'rgba(217,118,69,0.12)';
+      fbdCtx.fillRect(x1, top, x2 - x1, 30);
+      fbdCtx.strokeStyle = '#d97645';
+      fbdCtx.lineWidth = 1.5;
+      fbdCtx.beginPath();
+      fbdCtx.moveTo(x1, top);
+      fbdCtx.lineTo(x2, top);
+      fbdCtx.stroke();
+      for (let xi = x1 + 6; xi < x2; xi += 14) {
+        drawArrow(fbdCtx, xi, top + 2, xi, fbdY - 4, '#d97645', 1);
+      }
+      fbdCtx.fillStyle = '#d97645';
+      fbdCtx.font = 'bold 11px Manrope';
+      fbdCtx.fillText(l.q + ' kN/m', x1 + 4, top - 4);
+    }
+  });
+
+  // Reactiekrachten
+  state.supports.forEach((s, i) => {
+    const x = sx(s.x);
+    const label = String.fromCharCode(65 + i);
+    let assumed = state.reactionAssumptions[i];
+    if (!assumed) {
+      assumed = (s.type === 'fixed')
+        ? { H: true, V: true, M: true }
+        : { H: s.type === 'pin', V: true, M: false };
+    }
+
+    if (assumed.V) {
+      drawArrow(fbdCtx, x, fbdY + 50, x, fbdY + 6, '#2E2B8F', 2.5);
+      fbdCtx.fillStyle = '#2E2B8F';
+      fbdCtx.font = 'bold 12px Manrope';
+      fbdCtx.fillText('V_' + label, x + 6, fbdY + 36);
+    }
+    if (assumed.H) {
+      drawArrow(fbdCtx, x - 50, fbdY + 18, x - 6, fbdY + 18, '#2E2B8F', 2.5);
+      fbdCtx.fillStyle = '#2E2B8F';
+      fbdCtx.font = 'bold 12px Manrope';
+      fbdCtx.fillText('H_' + label, x - 50, fbdY + 10);
+    }
+    if (assumed.M) {
+      // Teken een gebogen moment-pijl
+      const cx = x, cy = fbdY - 30;
+      fbdCtx.strokeStyle = '#2E2B8F';
+      fbdCtx.lineWidth = 2.5;
+      fbdCtx.beginPath();
+      fbdCtx.arc(cx, cy, 16, Math.PI * 0.2, Math.PI * 1.6);
+      fbdCtx.stroke();
+      // Pijlpunt op het einde van de boog
+      const endAng = Math.PI * 1.6;
+      const ex = cx + 16 * Math.cos(endAng);
+      const ey = cy + 16 * Math.sin(endAng);
+      const tangAng = endAng + Math.PI / 2;
+      fbdCtx.fillStyle = '#2E2B8F';
+      fbdCtx.beginPath();
+      fbdCtx.moveTo(ex, ey);
+      fbdCtx.lineTo(ex - 7 * Math.cos(tangAng - 0.4), ey - 7 * Math.sin(tangAng - 0.4));
+      fbdCtx.lineTo(ex - 7 * Math.cos(tangAng + 0.4), ey - 7 * Math.sin(tangAng + 0.4));
+      fbdCtx.closePath();
+      fbdCtx.fill();
+      fbdCtx.font = 'bold 12px Manrope';
+      fbdCtx.fillText('M_' + label, cx + 22, cy - 4);
+    }
+
+    // Steunpunt symbool zwakker getoond
+    fbdCtx.strokeStyle = 'rgba(122,120,160,0.4)';
+    fbdCtx.lineWidth = 1;
+    fbdCtx.beginPath();
+    fbdCtx.arc(x, fbdY, 8, 0, 2 * Math.PI);
+    fbdCtx.stroke();
+    fbdCtx.fillStyle = '#1a1854';
+    fbdCtx.font = 'bold 13px Manrope';
+    fbdCtx.fillText(label, x - 4, fbdY - 12);
+  });
+};
+
+// Reactionlist uitbreiden met M-checkbox voor fixed
+const _origBuildRL = buildReactionList;
+buildReactionList = function() {
+  const wrap = document.getElementById('reactionList');
+  wrap.innerHTML = '';
+  state.supports.forEach((s, i) => {
+    const label = String.fromCharCode(65 + i);
+    if (state.reactionAssumptions[i] === undefined) {
+      state.reactionAssumptions[i] = (s.type === 'fixed')
+        ? { H: true, V: true, M: true }
+        : { H: s.type === 'pin', V: true, M: false };
+    }
+    const a = state.reactionAssumptions[i];
+    const typeName = s.type === 'pin' ? 'Scharnier' : s.type === 'roller' ? 'Rol' : 'Inklemming';
+    let extras = '';
+    if (s.type === 'fixed') {
+      extras = `<label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+        <input type="checkbox" data-sid="${i}" data-axis="M" ${a.M ? 'checked' : ''}>
+        <span>M<sub>${label}</sub> (moment)</span>
+      </label>`;
+    }
+    wrap.insertAdjacentHTML('beforeend', `
+      <div class="form-row" style="grid-template-columns: 1fr;">
+        <div class="label" style="margin-bottom: 6px;">
+          <span class="symbol">${label}</span>
+          <span>${typeName}</span>
+        </div>
+        <div style="display: flex; gap: 14px; font-size: 13px; flex-wrap: wrap;">
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" data-sid="${i}" data-axis="H" ${a.H ? 'checked' : ''}>
+            <span>H<sub>${label}</sub> (horizontaal)</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" data-sid="${i}" data-axis="V" ${a.V ? 'checked' : ''}>
+            <span>V<sub>${label}</sub> (verticaal)</span>
+          </label>
+          ${extras}
+        </div>
+      </div>`);
+  });
+
+  wrap.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const sid = parseInt(cb.dataset.sid);
+      const axis = cb.dataset.axis;
+      state.reactionAssumptions[sid][axis] = cb.checked;
+      drawFbd();
+    });
+  });
+};
+
+/* ============================================================
+   SOLVER UITBREIDEN voor inklemming (cantilever)
+   ============================================================ */
+
+const _origSolve = solve;
+solve = function() {
+  const sups = supportsInM();
+  const loads = physicalLoads();
+  if (sups.length < 1) return null;
+
+  // Identificeer of er een inklemming is
+  const hasFixed = sups.some(s => s.type === 'fixed');
+
+  if (hasFixed && sups.length === 1) {
+    // Pure uitkraging: 3 onbekenden (H, V, M) bij de inklemming
+    const F = sups[0]; // de fixed support
+    const sumFy = loads.reduce((s, l) => s + l.Fy, 0);
+    const sumFx = loads.reduce((s, l) => s + l.Fx, 0);
+    let M_loads = 0;
+    loads.forEach(l => {
+      if (l.kind === 'dist') M_loads += l.Fy * (l.xCentr - F.x);
+      else M_loads += l.Fy * (l.x - F.x);
+    });
+
+    // ΣFx = 0: H_F + sumFx = 0
+    const H_F = -sumFx;
+    // ΣFy = 0: V_F + sumFy = 0
+    const V_F = -sumFy;
+    // ΣM_F = 0: M_F + M_loads = 0 → M_F = -M_loads
+    const M_F = -M_loads;
+
+    const reactions = {};
+    if (state.reactionAssumptions[0] && state.reactionAssumptions[0].H) reactions['H_' + F.label] = H_F;
+    if (state.reactionAssumptions[0] && state.reactionAssumptions[0].V) reactions['V_' + F.label] = V_F;
+    if (state.reactionAssumptions[0] && state.reactionAssumptions[0].M) reactions['M_' + F.label] = M_F;
+
+    const steps = buildCantileverSteps(F, loads, H_F, V_F, M_F, sumFx, sumFy, M_loads);
+
+    const check = {
+      sumFx: sumFx + H_F,
+      sumFy: sumFy + V_F,
+      sumM_A: M_loads + M_F
+    };
+
+    return { reactions, steps, check, internals: { H_F, V_F, M_F, A: F } };
+  }
+
+  // Anders: bestaande 2-steunpunten logica
+  return _origSolve();
+};
+
+function buildCantileverSteps(F, loads, H_F, V_F, M_F, sumFx, sumFy, M_loads) {
+  const steps = [];
+  const aLbl = F.label;
+
+  // 1. Ontbinden
+  const angleLoads = loads.filter(l => l.kind === 'angle');
+  if (angleLoads.length) {
+    let body = 'Schuine krachten splitsen we eerst op:<br>';
+    angleLoads.forEach(l => {
+      body += `<div class="formula" style="margin: 6px 0;">
+        F = ${l.F} kN, α = ${l.angle}°<br>
+        F<sub>x</sub> = ${l.F} · cos(${l.angle}°) = <span class="res">${fmt(Math.abs(l.Fx))} kN</span><br>
+        F<sub>y</sub> = ${l.F} · sin(${l.angle}°) = <span class="res">${fmt(Math.abs(l.Fy))} kN</span> ↓
+      </div>`;
+    });
+    steps.push({ title: 'Schuine krachten ontbinden', body });
+  }
+
+  // 2. ΣFx
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].H) {
+    let body = `Bij een uitkraging vangt de inklemming alle horizontale kracht op.`;
+    let eq = `H<sub>${aLbl}</sub>`;
+    loads.forEach(l => {
+      if (l.kind === 'angle' && Math.abs(l.Fx) > 0.001) eq += ' ' + signFmt(l.Fx);
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣF<sub>x</sub> = 0:<br>${eq}<br><span class="res">H<sub>${aLbl}</sub> = ${fmt(H_F)} kN</span></div>`;
+    steps.push({ title: 'ΣF_x = 0  →  H_' + aLbl, body });
+  }
+
+  // 3. ΣFy
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].V) {
+    let body = `De inklemming draagt ook alle verticale kracht: V<sub>${aLbl}</sub> = som van alle verticale lasten (met omgekeerd teken).`;
+    let eq = `V<sub>${aLbl}</sub>`;
+    loads.forEach(l => {
+      if (l.kind === 'point') eq += ' − ' + l.F;
+      else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) eq += ' − ' + fmt(Math.abs(l.Fy));
+      else if (l.kind === 'dist') eq += ' − ' + fmt(l.totalF);
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣF<sub>y</sub> = 0:<br>${eq}<br><span class="res">V<sub>${aLbl}</sub> = ${fmt(V_F)} kN</span></div>`;
+    steps.push({ title: 'ΣF_y = 0  →  V_' + aLbl, body });
+  }
+
+  // 4. ΣM
+  if (state.reactionAssumptions[0] && state.reactionAssumptions[0].M) {
+    let body = `Bij een inklemming ontstaat ook een <strong>reactie-moment</strong> M<sub>${aLbl}</sub> — dat is wat de muur uitoefent om de balk niet te laten draaien. Neem het moment om de inklemming zelf.`;
+    let eq = `M<sub>${aLbl}</sub>`;
+    loads.forEach(l => {
+      if (l.kind === 'point') {
+        const arm = (l.x - F.x).toFixed(2);
+        eq += ' − ' + l.F + '·' + arm;
+      } else if (l.kind === 'angle' && Math.abs(l.Fy) > 0.001) {
+        const arm = (l.x - F.x).toFixed(2);
+        eq += ' − ' + fmt(Math.abs(l.Fy)) + '·' + arm;
+      } else if (l.kind === 'dist') {
+        const arm = (l.xCentr - F.x).toFixed(2);
+        eq += ' − ' + fmt(l.totalF) + '·' + arm;
+      }
+    });
+    eq += ' = 0';
+    body += `<div class="formula">ΣM<sub>${aLbl}</sub> = 0   <em>(+ tegen de klok)</em><br>${eq}<br><span class="res">M<sub>${aLbl}</sub> = ${fmt(M_F)} kNm</span><div class="note">${M_F >= 0 ? 'Positief → moment werkt tegen de klok in.' : 'Negatief → moment werkt met de klok mee (omgekeerd aan aanname).'}</div></div>`;
+    steps.push({ title: 'ΣM_' + aLbl + ' = 0  →  M_' + aLbl, body });
+  }
+
+  // Controle
+  {
+    const cFx = sumFx + H_F;
+    const cFy = sumFy + V_F;
+    const cM = M_loads + M_F;
+    let body = 'Controle van alle drie de evenwichten:';
+    body += `<div class="formula">ΣF<sub>x</sub> = ${fmt(cFx)} kN ${Math.abs(cFx) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}<br>
+      ΣF<sub>y</sub> = ${fmt(cFy)} kN ${Math.abs(cFy) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}<br>
+      ΣM<sub>${aLbl}</sub> = ${fmt(cM)} kNm ${Math.abs(cM) < 0.01 ? '<span class="res">✓</span>' : '<span style="color: var(--summa-error);">⚠</span>'}</div>`;
+    steps.push({ title: 'Controle — alle evenwichten = 0?', body });
+  }
+
+  return steps;
+}
+
+// updateDetected herkent fixed:
+const _origUpdateDetected = updateDetected;
+updateDetected = function() {
+  const list = document.getElementById('detectedList');
+  const count = (state.beam ? 1 : 0) + state.supports.length + state.loads.length;
+  document.getElementById('elemCount').textContent = count;
+  if (!state.beam) {
+    list.innerHTML = '<div class="empty-hint">Begin met een balk te tekenen.</div>';
+    document.getElementById('toStep3Btn').disabled = true;
+    return;
+  }
+  const items = [];
+  items.push(`<div class="detected-item beam"><span class="dot"></span><span>Balk · lengte ${state.spans.L} m</span></div>`);
+  state.supports.forEach((s, i) => {
+    const xRel = (s.x - state.beam.x1) / (state.beam.x2 - state.beam.x1);
+    const xM = (xRel * state.spans.L).toFixed(1);
+    const typeName = s.type === 'pin' ? 'Scharnier' : s.type === 'roller' ? 'Rol' : 'Inklemming';
+    items.push(`<div class="detected-item support">
+      <span class="dot"></span>
+      <span><strong>${typeName} ${String.fromCharCode(65 + i)}</strong> · x = ${xM} m</span>
+    </div>`);
+  });
+  state.loads.forEach(l => {
+    let txt = '';
+    if (l.type === 'point') txt = `Puntlast · F = ${l.F} kN ↓`;
+    else if (l.type === 'angle') txt = `Schuine kracht · F = ${l.F} kN, α = ${l.angle}° (${l.dir === 'right' ? '→' : '←'})`;
+    else if (l.type === 'dist') txt = `Verdeelde last · q = ${l.q} kN/m`;
+    items.push(`<div class="detected-item load"><span class="dot"></span><span>${txt}</span></div>`);
+  });
+  list.innerHTML = items.join('');
+  // Voor inklemming volstaat 1 steunpunt; voor balk/overhang 2; voor portaal 1 (fixed).
+  const hasFixed = state.supports.some(s => s.type === 'fixed');
+  const minSups = hasFixed ? 1 : 2;
+  const ok = state.supports.length >= minSups && state.loads.length >= 1;
+  document.getElementById('toStep3Btn').disabled = !ok;
+};
+
+// PredictionList ook M tonen
+const _origBuildPredList = buildPredictionList;
+buildPredictionList = function() {
+  const wrap = document.getElementById('predictList');
+  wrap.innerHTML = '';
+  const sups = supportsInM();
+  sups.forEach((s, i) => {
+    const ass = state.reactionAssumptions[i] || {};
+    if (ass.H) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="predict-card">
+          <div class="pq">H<sub>${s.label}</sub> · horizontale reactie
+            <small>+ = naar rechts, − = naar links</small></div>
+          <div class="pin"><input type="number" data-pred="H_${s.label}" placeholder="kN" step="0.1"><span class="unit">kN</span></div>
+        </div>`);
+    }
+    if (ass.V) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="predict-card">
+          <div class="pq">V<sub>${s.label}</sub> · verticale reactie
+            <small>+ = omhoog, − = omlaag</small></div>
+          <div class="pin"><input type="number" data-pred="V_${s.label}" placeholder="kN" step="0.1"><span class="unit">kN</span></div>
+        </div>`);
+    }
+    if (ass.M) {
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="predict-card">
+          <div class="pq">M<sub>${s.label}</sub> · reactiemoment bij inklemming
+            <small>+ = tegen de klok in, − = met de klok mee</small></div>
+          <div class="pin"><input type="number" data-pred="M_${s.label}" placeholder="kNm" step="0.1"><span class="unit">kNm</span></div>
+        </div>`);
+    }
+  });
+};
+
+/* ============================================================
+   NIEUW VOORBEELD: UITKRAGING
+   ============================================================ */
+
+document.getElementById('exampleCantBtn').addEventListener('click', () => {
+  pushHistory();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  state.beam = { x1: w*0.18, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+  state.supports = [
+    { type: 'fixed', x: w*0.18, y: h*0.5 }
+  ];
+  state.loads = [
+    { type: 'point', x: w*0.85, y: h*0.5, F: 6 }
+  ];
+  state.spans.L = 4;
+  state.constrType = 'cantilever';
+  // Update picker
+  document.querySelectorAll('#constrPicker .constr-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.constr === 'cantilever');
+  });
+  redraw();
+  updateDetected();
+});
+
+/* ============================================================
+   ====== RESULTANTEN-MODULE ==================================
+   ============================================================ */
+
+state.resForces = [
+  { F: 10, angle: 30 },
+  { F: 8, angle: 120 }
+];
+state.resMethod = 'parallel';
+
+const resCanvas = document.getElementById('resCanvas');
+const resCtx = resCanvas.getContext('2d');
+
+function resizeResCanvas() {
+  if (!resCanvas) return;
+  const wrap = resCanvas.parentElement;
+  if (!wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  if (rect.width === 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  resCanvas.width = rect.width * dpr;
+  resCanvas.height = rect.height * dpr;
+  resCanvas.style.width = rect.width + 'px';
+  resCanvas.style.height = rect.height + 'px';
+  resCtx.setTransform(1, 0, 0, 1, 0, 0);
+  resCtx.scale(dpr, dpr);
+  drawResultant();
+}
+
+function computeResultant() {
+  let Rx = 0, Ry = 0;
+  state.resForces.forEach(f => {
+    const ar = f.angle * Math.PI / 180;
+    Rx += f.F * Math.cos(ar);
+    Ry += f.F * Math.sin(ar);
+  });
+  const R = Math.hypot(Rx, Ry);
+  let ang = Math.atan2(Ry, Rx) * 180 / Math.PI;
+  return { Rx, Ry, R, ang };
+}
+
+function drawResultant() {
+  if (!resCanvas) return;
+  const w = resCanvas.clientWidth, h = resCanvas.clientHeight;
+  if (w === 0) return;
+  resCtx.clearRect(0, 0, w, h);
+
+  // Origin (links-onder, maar met marge boven voor de pijl)
+  const ox = w * 0.35;
+  const oy = h * 0.55;
+
+  // Schaal: bepaal grootste totale lengte zodat alles past
+  const maxFNum = Math.max(...state.resForces.map(f => f.F), 1);
+  const totalMag = state.resForces.reduce((s, f) => s + f.F, 0);
+  const scaleByPair = Math.min(w, h) * 0.35 / maxFNum;
+  const scaleByTotal = Math.min(w, h) * 0.7 / totalMag;
+  const scale = (state.resMethod === 'triangle') ? Math.min(scaleByPair, scaleByTotal) : scaleByPair;
+
+  // Achtergrond-assen
+  resCtx.strokeStyle = '#e6e6f0';
+  resCtx.lineWidth = 1;
+  resCtx.setLineDash([3, 4]);
+  resCtx.beginPath();
+  resCtx.moveTo(20, oy); resCtx.lineTo(w - 20, oy);
+  resCtx.moveTo(ox, 20); resCtx.lineTo(ox, h - 20);
+  resCtx.stroke();
+  resCtx.setLineDash([]);
+  resCtx.fillStyle = '#7a78a0';
+  resCtx.font = '11px Manrope';
+  resCtx.fillText('x →', w - 32, oy - 6);
+  resCtx.fillText('y', ox + 6, 30);
+
+  // In canvas: y omlaag = +. We tekenen krachten zodat +angle (math) = omhoog → flip y
+  // Y_canvas = oy - F·sin(α)·scale
+
+  const colors = ['#2E2B8F', '#d97645', '#2d8f6b', '#6f4ab8'];
+
+  if (state.resMethod === 'parallel') {
+    // Alle krachten vanuit dezelfde oorsprong
+    let endPoints = [];
+    state.resForces.forEach((f, i) => {
+      const ar = f.angle * Math.PI / 180;
+      const ex = ox + f.F * Math.cos(ar) * scale;
+      const ey = oy - f.F * Math.sin(ar) * scale;
+      drawArrow(resCtx, ox, oy, ex, ey, colors[i % 4], 3);
+      // Label
+      resCtx.fillStyle = colors[i % 4];
+      resCtx.font = 'bold 13px Manrope';
+      resCtx.fillText('F' + (i+1) + ' = ' + f.F + ' kN', ex + 8, ey - 6);
+      endPoints.push({ x: ex, y: ey });
+    });
+    // Voor 2 krachten: teken parallelogram
+    if (state.resForces.length === 2) {
+      const p1 = endPoints[0], p2 = endPoints[1];
+      const dx1 = p1.x - ox, dy1 = p1.y - oy;
+      const dx2 = p2.x - ox, dy2 = p2.y - oy;
+      const diagX = ox + dx1 + dx2, diagY = oy + dy1 + dy2;
+      resCtx.strokeStyle = '#c5c5d8';
+      resCtx.setLineDash([4, 4]);
+      resCtx.lineWidth = 1;
+      resCtx.beginPath();
+      resCtx.moveTo(p1.x, p1.y);
+      resCtx.lineTo(diagX, diagY);
+      resCtx.lineTo(p2.x, p2.y);
+      resCtx.stroke();
+      resCtx.setLineDash([]);
+      // Resultante
+      const R = computeResultant();
+      const resEndX = ox + R.Rx * scale;
+      const resEndY = oy - R.Ry * scale;
+      drawArrow(resCtx, ox, oy, resEndX, resEndY, '#1a1854', 4);
+      resCtx.fillStyle = '#1a1854';
+      resCtx.font = 'bold 14px Manrope';
+      resCtx.fillText('R = ' + R.R.toFixed(2) + ' kN', resEndX + 10, resEndY + 18);
+    } else {
+      // 3+ krachten: alleen R tekenen
+      const R = computeResultant();
+      const resEndX = ox + R.Rx * scale;
+      const resEndY = oy - R.Ry * scale;
+      drawArrow(resCtx, ox, oy, resEndX, resEndY, '#1a1854', 4);
+      resCtx.fillStyle = '#1a1854';
+      resCtx.font = 'bold 14px Manrope';
+      resCtx.fillText('R = ' + R.R.toFixed(2) + ' kN', resEndX + 10, resEndY + 18);
+    }
+  } else if (state.resMethod === 'triangle') {
+    // Kop aan staart
+    let cx = ox, cy = oy;
+    state.resForces.forEach((f, i) => {
+      const ar = f.angle * Math.PI / 180;
+      const ex = cx + f.F * Math.cos(ar) * scale;
+      const ey = cy - f.F * Math.sin(ar) * scale;
+      drawArrow(resCtx, cx, cy, ex, ey, colors[i % 4], 3);
+      resCtx.fillStyle = colors[i % 4];
+      resCtx.font = 'bold 12px Manrope';
+      resCtx.fillText('F' + (i+1), (cx + ex)/2 + 6, (cy + ey)/2 - 4);
+      cx = ex; cy = ey;
+    });
+    // Resultante: van origin naar laatste eindpunt
+    drawArrow(resCtx, ox, oy, cx, cy, '#1a1854', 4);
+    const R = computeResultant();
+    resCtx.fillStyle = '#1a1854';
+    resCtx.font = 'bold 14px Manrope';
+    resCtx.fillText('R = ' + R.R.toFixed(2) + ' kN', cx + 10, cy + 18);
+  } else if (state.resMethod === 'components') {
+    // Toon elke kracht ontbonden
+    state.resForces.forEach((f, i) => {
+      const ar = f.angle * Math.PI / 180;
+      const fx = f.F * Math.cos(ar);
+      const fy = f.F * Math.sin(ar);
+      const ex = ox + fx * scale;
+      const ey = oy - fy * scale;
+      // Schuine kracht
+      drawArrow(resCtx, ox, oy, ex, ey, colors[i % 4], 2.5);
+      // Componenten in lichter
+      resCtx.strokeStyle = colors[i % 4] + '88';
+      resCtx.lineWidth = 1.5;
+      resCtx.setLineDash([3, 3]);
+      resCtx.beginPath();
+      resCtx.moveTo(ox, oy);
+      resCtx.lineTo(ex, oy);
+      resCtx.lineTo(ex, ey);
+      resCtx.stroke();
+      resCtx.setLineDash([]);
+      resCtx.fillStyle = colors[i % 4];
+      resCtx.font = 'bold 11px Manrope';
+      resCtx.fillText('F' + (i+1), ex + 6, ey - 4);
+    });
+    // Resultante
+    const R = computeResultant();
+    const resEndX = ox + R.Rx * scale;
+    const resEndY = oy - R.Ry * scale;
+    drawArrow(resCtx, ox, oy, resEndX, resEndY, '#1a1854', 4);
+    resCtx.fillStyle = '#1a1854';
+    resCtx.font = 'bold 14px Manrope';
+    resCtx.fillText('R = ' + R.R.toFixed(2) + ' kN', resEndX + 10, resEndY + 18);
+    // Rx en Ry component-pijlen
+    resCtx.strokeStyle = 'rgba(26,24,84,0.4)';
+    resCtx.lineWidth = 1;
+    resCtx.setLineDash([4, 4]);
+    resCtx.beginPath();
+    resCtx.moveTo(ox, oy); resCtx.lineTo(resEndX, oy); resCtx.lineTo(resEndX, resEndY);
+    resCtx.stroke();
+    resCtx.setLineDash([]);
+    resCtx.fillStyle = '#7a78a0';
+    resCtx.font = '500 11px JetBrains Mono';
+    resCtx.fillText('Rx = ' + R.Rx.toFixed(2), (ox + resEndX)/2 - 20, oy + 14);
+    resCtx.fillText('Ry = ' + R.Ry.toFixed(2), resEndX + 6, (oy + resEndY)/2);
+  }
+
+  // Aspunt
+  resCtx.fillStyle = '#1a1854';
+  resCtx.beginPath();
+  resCtx.arc(ox, oy, 5, 0, 2 * Math.PI);
+  resCtx.fill();
+}
+
+function updateResultantUI() {
+  const R = computeResultant();
+  document.getElementById('resRx').textContent = R.Rx.toFixed(2);
+  document.getElementById('resRy').textContent = R.Ry.toFixed(2);
+  document.getElementById('resR').textContent = R.R.toFixed(2);
+  document.getElementById('resAng').textContent = R.ang.toFixed(1);
+  drawResultant();
+}
+
+function buildForceControls() {
+  const wrap = document.getElementById('forceControls');
+  wrap.innerHTML = '';
+  state.resForces.forEach((f, i) => {
+    const colors = ['#2E2B8F', '#d97645', '#2d8f6b', '#6f4ab8'];
+    const c = colors[i % 4];
+    wrap.insertAdjacentHTML('beforeend', `
+      <div class="form-row" style="grid-template-columns: 1fr; padding: 10px 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span style="width: 14px; height: 14px; border-radius: 4px; background: ${c};"></span>
+          <strong style="color: ${c};">F<sub>${i+1}</sub></strong>
+          ${state.resForces.length > 2 ? `<button class="tool-btn" data-rmf="${i}" style="margin-left: auto; padding: 4px 8px; font-size: 11px;">×</button>` : ''}
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <div style="font-size: 11px; color: var(--summa-ink-3); margin-bottom: 2px;">grootte</div>
+            <div style="display: flex; align-items: center; gap: 4px;"><input type="number" data-rfi="${i}" data-rfp="F" value="${f.F}" step="0.5" style="flex: 1;"><span class="unit">kN</span></div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--summa-ink-3); margin-bottom: 2px;">hoek (t.o.v. x-as)</div>
+            <div style="display: flex; align-items: center; gap: 4px;"><input type="number" data-rfi="${i}" data-rfp="angle" value="${f.angle}" step="5" style="flex: 1;"><span class="unit">°</span></div>
+          </div>
+        </div>
+      </div>`);
+  });
+  // Input handlers
+  wrap.querySelectorAll('input[data-rfi]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = parseInt(e.target.dataset.rfi);
+      const p = e.target.dataset.rfp;
+      state.resForces[i][p] = parseFloat(e.target.value) || 0;
+      updateResultantUI();
+    });
+  });
+  wrap.querySelectorAll('button[data-rmf]').forEach(b => {
+    b.addEventListener('click', e => {
+      const i = parseInt(b.dataset.rmf);
+      state.resForces.splice(i, 1);
+      buildForceControls();
+      updateResultantUI();
+    });
+  });
+}
+
+document.querySelectorAll('button[data-rmethod]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('button[data-rmethod]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.resMethod = b.dataset.rmethod;
+    drawResultant();
+  });
+});
+
+document.getElementById('addForceBtn').addEventListener('click', () => {
+  if (state.resForces.length >= 4) return flashHint('Maximaal 4 krachten');
+  state.resForces.push({ F: 5, angle: 60 + state.resForces.length * 30 });
+  buildForceControls();
+  updateResultantUI();
+});
+
+document.getElementById('resetForcesBtn').addEventListener('click', () => {
+  state.resForces = [{ F: 10, angle: 30 }, { F: 8, angle: 120 }];
+  buildForceControls();
+  updateResultantUI();
+});
+
+/* ============================================================
+   VRIJE OPGAVEN GENERATOR
+   ============================================================ */
+
+const freeCanvas = document.getElementById('freeCanvas');
+const freeCtx = freeCanvas.getContext('2d');
+state.freeOpgave = null;
+
+function resizeFreeCanvas() {
+  if (!freeCanvas) return;
+  const wrap = freeCanvas.parentElement;
+  if (!wrap) return;
+  const rect = wrap.getBoundingClientRect();
+  if (rect.width === 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  freeCanvas.width = rect.width * dpr;
+  freeCanvas.height = rect.height * dpr;
+  freeCanvas.style.width = rect.width + 'px';
+  freeCanvas.style.height = rect.height + 'px';
+  freeCtx.setTransform(1, 0, 0, 1, 0, 0);
+  freeCtx.scale(dpr, dpr);
+  drawFreeOpgave();
+}
+
+function rnd(min, max, step = 1) {
+  const n = Math.floor((min + Math.random() * (max - min + step)) / step) * step;
+  return Math.min(max, Math.max(min, n));
+}
+
+function generateOpgave() {
+  const level = state.level;
+  const typeSel = document.getElementById('genType').value;
+  let type = typeSel;
+  if (type === 'auto') {
+    if (level === 'basis') type = 'beam';
+    else if (level === 'midden') type = ['beam', 'cantilever', 'overhang'][rnd(0, 2)];
+    else type = ['beam', 'cantilever', 'overhang', 'frame'][rnd(0, 3)];
+  }
+
+  const w = freeCanvas.clientWidth, h = freeCanvas.clientHeight;
+  const opg = { type, beam: null, supports: [], loads: [], L: 6 };
+
+  if (type === 'beam') {
+    opg.L = rnd(4, 10);
+    opg.beam = { x1: w*0.08, y1: h*0.5, x2: w*0.92, y2: h*0.5 };
+    opg.supports = [
+      { type: 'pin', x: w*0.12, y: h*0.5 },
+      { type: 'roller', x: w*0.88, y: h*0.5 }
+    ];
+    const nloads = (level === 'basis') ? rnd(1, 2) : rnd(1, 3);
+    for (let i = 0; i < nloads; i++) {
+      const xRel = 0.2 + Math.random() * 0.6;
+      const useAngle = (level !== 'basis' && Math.random() < 0.4);
+      const useDist = (Math.random() < 0.25);
+      if (useDist) {
+        const x1 = w * (0.15 + Math.random() * 0.3);
+        const x2 = w * (0.55 + Math.random() * 0.3);
+        opg.loads.push({ type: 'dist', x: x1, x2: x2, q: rnd(2, 8) });
+      } else if (useAngle) {
+        opg.loads.push({ type: 'angle', x: w * xRel, y: h*0.5, F: rnd(5, 15), angle: rnd(20, 70, 5), dir: Math.random() < 0.5 ? 'right' : 'left' });
+      } else {
+        opg.loads.push({ type: 'point', x: w * xRel, y: h*0.5, F: rnd(3, 15) });
+      }
+    }
+  } else if (type === 'cantilever') {
+    opg.L = rnd(3, 6);
+    opg.beam = { x1: w*0.15, y1: h*0.5, x2: w*0.9, y2: h*0.5 };
+    opg.supports = [
+      { type: 'fixed', x: w*0.15, y: h*0.5 }
+    ];
+    const useAngle = (level !== 'basis' && Math.random() < 0.5);
+    if (useAngle) {
+      opg.loads.push({ type: 'angle', x: w * 0.8, y: h*0.5, F: rnd(4, 12), angle: rnd(20, 70, 5), dir: 'right' });
+    } else {
+      opg.loads.push({ type: 'point', x: w * (0.5 + Math.random() * 0.35), y: h*0.5, F: rnd(3, 10) });
+    }
+    if (Math.random() < 0.4) {
+      opg.loads.push({ type: 'point', x: w * (0.3 + Math.random() * 0.2), y: h*0.5, F: rnd(2, 6) });
+    }
+  } else if (type === 'overhang') {
+    opg.L = rnd(6, 10);
+    opg.beam = { x1: w*0.05, y1: h*0.5, x2: w*0.95, y2: h*0.5 };
+    opg.supports = [
+      { type: 'pin', x: w*0.18, y: h*0.5 },
+      { type: 'roller', x: w*0.65, y: h*0.5 }
+    ];
+    opg.loads.push({ type: 'point', x: w*0.88, y: h*0.5, F: rnd(3, 8) });
+    if (Math.random() < 0.5) {
+      opg.loads.push({ type: 'point', x: w*0.4, y: h*0.5, F: rnd(4, 10) });
+    }
+  } else if (type === 'frame') {
+    opg.L = rnd(4, 7);
+    opg.beam = { x1: w*0.2, y1: h*0.4, x2: w*0.85, y2: h*0.4 };
+    opg.supports = [
+      { type: 'fixed', x: w*0.2, y: h*0.4 }
+    ];
+    opg.loads.push({ type: 'point', x: w*0.7, y: h*0.4, F: rnd(4, 10) });
+    if (Math.random() < 0.5) {
+      opg.loads.push({ type: 'angle', x: w*0.55, y: h*0.4, F: rnd(4, 8), angle: rnd(30, 60, 10), dir: 'right' });
+    }
+  }
+
+  state.freeOpgave = opg;
+  drawFreeOpgave();
+  buildFreePredict();
+}
+
+function drawFreeOpgave() {
+  if (!freeCanvas) return;
+  const w = freeCanvas.clientWidth, h = freeCanvas.clientHeight;
+  if (w === 0) return;
+  freeCtx.clearRect(0, 0, w, h);
+  const opg = state.freeOpgave;
+  if (!opg) {
+    freeCtx.fillStyle = '#7a78a0';
+    freeCtx.font = '14px Manrope';
+    freeCtx.fillText('Klik op "Genereer opgave" om te beginnen', w/2 - 130, h/2);
+    return;
+  }
+  // Beam
+  freeCtx.strokeStyle = '#1a1854';
+  freeCtx.lineWidth = 5;
+  freeCtx.lineCap = 'round';
+  freeCtx.beginPath();
+  freeCtx.moveTo(opg.beam.x1, opg.beam.y1);
+  freeCtx.lineTo(opg.beam.x2, opg.beam.y2);
+  freeCtx.stroke();
+  // Supports
+  opg.supports.forEach((s, i) => {
+    drawFreeSupport(s, i);
+  });
+  // Loads
+  opg.loads.forEach(l => drawFreeLoad(l, opg.beam));
+  // Lengte-label
+  freeCtx.fillStyle = '#7a78a0';
+  freeCtx.font = '500 12px Manrope';
+  freeCtx.fillText('L = ' + opg.L + ' m', (opg.beam.x1 + opg.beam.x2)/2 - 20, opg.beam.y1 + 32);
+}
+
+function drawFreeSupport(s, i) {
+  freeCtx.strokeStyle = '#2E2B8F';
+  freeCtx.fillStyle = '#2E2B8F';
+  freeCtx.lineWidth = 2;
+  if (s.type === 'pin') {
+    freeCtx.beginPath();
+    freeCtx.moveTo(s.x, s.y + 3);
+    freeCtx.lineTo(s.x - 14, s.y + 17);
+    freeCtx.lineTo(s.x + 14, s.y + 17);
+    freeCtx.closePath();
+    freeCtx.stroke();
+  } else if (s.type === 'roller') {
+    freeCtx.beginPath();
+    freeCtx.moveTo(s.x, s.y + 3);
+    freeCtx.lineTo(s.x - 14, s.y + 13);
+    freeCtx.lineTo(s.x + 14, s.y + 13);
+    freeCtx.closePath();
+    freeCtx.stroke();
+    freeCtx.beginPath();
+    freeCtx.arc(s.x - 6, s.y + 18, 4, 0, 2*Math.PI);
+    freeCtx.arc(s.x + 6, s.y + 18, 4, 0, 2*Math.PI);
+    freeCtx.stroke();
+  } else if (s.type === 'fixed') {
+    const atLeft = Math.abs(s.x - state.freeOpgave.beam.x1) < Math.abs(s.x - state.freeOpgave.beam.x2);
+    const wallSign = atLeft ? -1 : 1;
+    freeCtx.lineWidth = 2.5;
+    freeCtx.beginPath();
+    freeCtx.moveTo(s.x, s.y - 22);
+    freeCtx.lineTo(s.x, s.y + 22);
+    freeCtx.stroke();
+    freeCtx.lineWidth = 1;
+    for (let dy = -22; dy <= 22; dy += 6) {
+      freeCtx.beginPath();
+      freeCtx.moveTo(s.x, s.y + dy);
+      freeCtx.lineTo(s.x + wallSign * 8, s.y + dy + 5);
+      freeCtx.stroke();
+    }
+  }
+  freeCtx.fillStyle = '#2E2B8F';
+  freeCtx.font = 'bold 12px Manrope';
+  freeCtx.fillText(String.fromCharCode(65 + i), s.x - 4, s.y + 34);
+}
+
+function drawFreeLoad(l, beam) {
+  if (l.type === 'point') {
+    drawArrow(freeCtx, l.x, l.y - 50, l.x, l.y - 6, '#d97645', 2.5);
+    freeCtx.fillStyle = '#d97645';
+    freeCtx.font = 'bold 11px Manrope';
+    freeCtx.fillText(l.F + ' kN', l.x + 6, l.y - 30);
+  } else if (l.type === 'angle') {
+    const aRad = l.angle * Math.PI / 180;
+    const len = 60;
+    const dirSign = l.dir === 'right' ? 1 : -1;
+    const sx = l.x - dirSign * len * Math.cos(aRad);
+    const sy = l.y - 6 - len * Math.sin(aRad);
+    drawArrow(freeCtx, sx, sy, l.x - dirSign * 8, l.y - 6, '#d97645', 2.5);
+    freeCtx.fillStyle = '#d97645';
+    freeCtx.font = 'bold 11px Manrope';
+    freeCtx.fillText(l.F + ' kN, ' + l.angle + '°', sx, sy - 4);
+  } else if (l.type === 'dist') {
+    const top = l.y ? l.y - 30 : beam.y1 - 30;
+    freeCtx.fillStyle = 'rgba(217,118,69,0.12)';
+    freeCtx.fillRect(l.x, top, l.x2 - l.x, 30);
+    freeCtx.strokeStyle = '#d97645';
+    freeCtx.lineWidth = 1.5;
+    freeCtx.beginPath();
+    freeCtx.moveTo(l.x, top);
+    freeCtx.lineTo(l.x2, top);
+    freeCtx.stroke();
+    for (let xi = l.x + 6; xi < l.x2; xi += 14) {
+      drawArrow(freeCtx, xi, top + 2, xi, beam.y1 - 4, '#d97645', 1);
+    }
+    freeCtx.fillStyle = '#d97645';
+    freeCtx.font = 'bold 11px Manrope';
+    freeCtx.fillText(l.q + ' kN/m', l.x + 4, top - 4);
+  }
+}
+
+function buildFreePredict() {
+  const opg = state.freeOpgave;
+  if (!opg) return;
+  const wrap = document.getElementById('freePredictList');
+  wrap.innerHTML = '';
+  opg.supports.forEach((s, i) => {
+    const lbl = String.fromCharCode(65 + i);
+    if (s.type === 'pin' || s.type === 'fixed') {
+      wrap.insertAdjacentHTML('beforeend', `<div class="predict-card"><div class="pq">H<sub>${lbl}</sub></div><div class="pin"><input type="number" data-fpred="H_${lbl}" step="0.1"><span class="unit">kN</span></div></div>`);
+    }
+    wrap.insertAdjacentHTML('beforeend', `<div class="predict-card"><div class="pq">V<sub>${lbl}</sub></div><div class="pin"><input type="number" data-fpred="V_${lbl}" step="0.1"><span class="unit">kN</span></div></div>`);
+    if (s.type === 'fixed') {
+      wrap.insertAdjacentHTML('beforeend', `<div class="predict-card"><div class="pq">M<sub>${lbl}</sub></div><div class="pin"><input type="number" data-fpred="M_${lbl}" step="0.1"><span class="unit">kNm</span></div></div>`);
+    }
+  });
+  document.getElementById('freeAnswerPanel').style.display = 'block';
+}
+
+function freeSolve() {
+  // Bouw tijdelijke "state" voor de solver, los op, rollback
+  const opg = state.freeOpgave;
+  if (!opg) return null;
+  const backup = {
+    beam: state.beam, supports: state.supports, loads: state.loads,
+    spans: { ...state.spans }, reactionAssumptions: { ...state.reactionAssumptions }
+  };
+  state.beam = opg.beam;
+  state.supports = opg.supports.map(s => ({ ...s }));
+  state.loads = opg.loads.map(l => ({ ...l }));
+  state.spans = { L: opg.L };
+  state.reactionAssumptions = {};
+  state.supports.forEach((s, i) => {
+    state.reactionAssumptions[i] = (s.type === 'fixed')
+      ? { H: true, V: true, M: true }
+      : { H: s.type === 'pin', V: true, M: false };
+  });
+  const res = solve();
+  // Restore
+  state.beam = backup.beam;
+  state.supports = backup.supports;
+  state.loads = backup.loads;
+  state.spans = backup.spans;
+  state.reactionAssumptions = backup.reactionAssumptions;
+  return res;
+}
+
+document.getElementById('genBtn').addEventListener('click', generateOpgave);
+
+document.getElementById('freeCompareBtn').addEventListener('click', () => {
+  const res = freeSolve();
+  if (!res) return flashHint('Geen opgave geladen');
+  const userVals = {};
+  document.querySelectorAll('input[data-fpred]').forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (!isNaN(v)) userVals[inp.dataset.fpred] = v;
+  });
+  const wrap = document.getElementById('freeResults');
+  let html = '<div class="compare-grid"><div class="compare-row header"><div>Reactie</div><div style="text-align:right;">Jouw</div><div style="text-align:right;">Werkelijk</div><div style="text-align:center;">✓/✕</div></div>';
+  let nOk = 0, nTot = 0;
+  Object.keys(res.reactions).forEach(k => {
+    nTot++;
+    const real = res.reactions[k], user = userVals[k];
+    let cls = '', vd = '—';
+    if (user !== undefined) {
+      const tol = Math.max(0.5, Math.abs(real) * 0.05);
+      if (Math.abs(real - user) <= tol) { cls = 'correct'; vd = '✓'; nOk++; }
+      else { cls = 'wrong'; vd = '✕'; }
+    }
+    const niceK = k.replace('_', '<sub>') + '</sub>';
+    html += `<div class="compare-row ${cls}"><div class="quantity">${niceK}</div><div class="yours">${user !== undefined ? user.toFixed(2) : '—'}</div><div class="real">${real.toFixed(2)}</div><div class="verdict">${vd}</div></div>`;
+  });
+  html += '</div>';
+  html += `<p style="font-size: 13px; margin-top: 10px; color: var(--summa-ink-2);">${nOk}/${nTot} correct. Wil je de stap-voor-stap uitwerking zien? Klik dan op <em>Laad in reactiekrachten-traject</em>.</p>`;
+  document.getElementById('freeResults').innerHTML = html;
+});
+
+document.getElementById('loadInTrackBtn').addEventListener('click', () => {
+  const opg = state.freeOpgave;
+  if (!opg) return flashHint('Genereer eerst een opgave');
+  // Switch to reactions tab
+  document.querySelector('.tab[data-tab="reactions"]').click();
+  // Switch to step 2 first
+  goStep(2);
+  setTimeout(() => {
+    // Schaal de opgave naar het main canvas, want grootte kan verschillen
+    const fw = freeCanvas.clientWidth, fh = freeCanvas.clientHeight;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const sx = (x) => x / fw * cw;
+    const sy = (y) => y / fh * ch;
+    pushHistory();
+    state.beam = { x1: sx(opg.beam.x1), y1: sy(opg.beam.y1), x2: sx(opg.beam.x2), y2: sy(opg.beam.y2) };
+    state.supports = opg.supports.map(s => ({ type: s.type, x: sx(s.x), y: sy(s.y) }));
+    state.loads = opg.loads.map(l => {
+      const n = { ...l };
+      n.x = sx(l.x);
+      if (l.x2 !== undefined) n.x2 = sx(l.x2);
+      if (l.y !== undefined) n.y = sy(l.y);
+      return n;
+    });
+    state.spans.L = opg.L;
+    state.reactionAssumptions = {};
+    // Update constr picker
+    document.querySelectorAll('#constrPicker .constr-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.constr === opg.type);
+    });
+    state.constrType = opg.type;
+    redraw();
+    updateDetected();
+  }, 100);
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+
+setTimeout(() => {
+  buildForceControls();
+  updateResultantUI();
+  resizeFreeCanvas();
+}, 100);
+
+
+</script>
+</body>
+</html>
